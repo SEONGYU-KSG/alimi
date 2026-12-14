@@ -138,7 +138,7 @@ const chars = s => [...String(s||'')].length;
 /* 눈 내리기 */
 (function(){const b=$('#snow');if(!b)return;for(let i=0;i<22;i++){const x=document.createElement('i');x.textContent=['❄','✦','•'][i%3];x.style.left=Math.random()*100+'%';x.style.fontSize=(8+Math.random()*12)+'px';x.style.animationDuration=(9+Math.random()*12)+'s';x.style.animationDelay=(-Math.random()*20)+'s';b.appendChild(x)}})();
 
-/* ---------- 편지지 (캔바 그림을 card-<id>.png 로 이 저장소에 올리면 그 그림을 써요. 예: card-holly.png. 없으면 아래 그림으로) ---------- */
+/* ---------- 편지지 (캔바 그림을 card-<id>.jpg 로 이 저장소에 올리면 그 그림을 써요. 예: card-holly.jpg. 없으면 아래 그림으로) ---------- */
 const SV = {
   holly:{top:`<svg viewBox="0 0 500 90"><g fill="#2f7a45"><path d="M40 30c20-10 40 0 50 15-18-2-30 6-50-15z"/><path d="M95 22c22-6 38 8 44 22-18-6-32-2-44-22z"/><path d="M360 22c-22-6-38 8-44 22 18-6 32-2 44-22z"/><path d="M460 30c-20-10-40 0-50 15 18-2 30 6 50-15z"/></g><g fill="#c0283a"><circle cx="92" cy="44" r="7"/><circle cx="104" cy="50" r="6"/><circle cx="408" cy="44" r="7"/><circle cx="396" cy="50" r="6"/></g><g fill="#d33a48"><path d="M250 40c-30-30-70-28-62 0 6 18 40 8 62 0z"/><path d="M250 40c30-30 70-28 62 0-6 18-40 8-62 0z"/><path d="M250 40l-26 46 14-4 12 8z"/><path d="M250 40l26 46-14-4-12 8z"/></g><circle cx="250" cy="40" r="10" fill="#a51f30"/><g fill="#d8a521"><path d="M170 18l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/><path d="M330 18l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></g></svg>`,
          bot:`<svg viewBox="0 0 500 70"><g fill="#2f7a45"><path d="M20 60c25-25 55-20 70 0z"/><path d="M80 62c20-28 50-26 62 0z"/><path d="M480 60c-25-25-55-20-70 0z"/><path d="M420 62c-20-28-50-26-62 0z"/></g><g fill="#c0283a"><circle cx="88" cy="54" r="7"/><circle cx="412" cy="54" r="7"/><circle cx="100" cy="58" r="5"/></g><g fill="#d8a521" opacity=".9"><circle cx="200" cy="55" r="3"/><circle cx="250" cy="48" r="4"/><circle cx="300" cy="55" r="3"/></g></svg>`},
@@ -155,9 +155,9 @@ const SV = {
 };
 const TPLS = [['holly','빨간 리본'],['snow','눈사람'],['cookie','쿠키·코코아'],['night','별빛 마을'],['tree','트리 숲'],['gift','선물 상자']].map(([id,name])=>({id,name}));
 const IMG = {};   /* 캔바 그림이 있으면 {id: true} */
-TPLS.forEach(t=>{const im=new Image();im.onload=()=>{IMG[t.id]=1;render()};im.src='card-'+t.id+'.png'});
+TPLS.forEach(t=>{const im=new Image();im.onload=()=>{IMG[t.id]=1;render()};im.src='card-'+t.id+'.jpg'});
 function paper(tid, inner, extra=''){const t=TPLS.find(x=>x.id===tid)||TPLS[0],s=SV[t.id]||SV.holly;
-  return `<div class="paper p-${t.id} ${IMG[t.id]?'hasimg':''} ${extra}" style="${IMG[t.id]?`--img:url('card-${t.id}.png')`:''}"><div class="deco top">${s.top}</div><div class="deco bot">${s.bot}</div><div class="inner">${inner}</div></div>`}
+  return `<div class="paper p-${t.id} ${IMG[t.id]?'hasimg':''} ${extra}" style="${IMG[t.id]?`--img:url('card-${t.id}.jpg')`:''}"><div class="deco top">${s.top}</div><div class="deco bot">${s.bot}</div><div class="inner">${inner}</div></div>`}
 
 /* ---------- 좋은 말만: 이런 낱말이 있으면 보내지 않아요 ---------- */
 const BAD = ['씨발','시발','씨바','시바','ㅅㅂ','ㅆㅂ','ㅅ1ㅂ','병신','븅신','ㅂㅅ','지랄','ㅈㄹ','존나','졸라','ㅈㄴ','개새','새끼','ㅅㄲ','썅','염병','꺼져','닥쳐','죽어','죽을래','죽여','뒤져','뒤질','미친놈','미친년','미친','ㅁㅊ','또라이','돌아이','찐따','븅','등신','멍청','바보','돼지','뚱땡','못생','못난','한남','한녀','느금','니애미','니엄마','애미','애비','패드립','섹스','야동','변태','꼴보기','재수없','짜증나','싫어','극혐','혐오','쓰레기','개같','개빡','ㅗ','fuck','shit','bitch'];
