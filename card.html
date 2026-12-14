@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>천곡중 3학년 크리스마스 카드</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="천곡중 3학년 크리스마스 카드 🎄">
+<meta property="og:description" content="친구·선생님께 따뜻한 말을 보내요 · 12월 25일에 열려요">
+<meta property="og:image" content="https://seongyu-ksg.github.io/alimi/logo.png">
+<link rel="icon" href="logo.png">
+<script>
+/* 카카오톡 안 브라우저면 바로 크롬·사파리로 다시 열어요 (기기마다 등록이 따로라서 처음부터 바깥 브라우저로 열어요) */
+(function(){var u=navigator.userAgent||'';if(/KAKAOTALK/i.test(u)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);}})();
+</script>
+<script src="config.js"></script>
+<script src="fs.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&display=swap">
+<style>
+:root{--bg:#f6efe4;--surface:#fffdf8;--surface2:#f1e9dc;--ink:#2a1f1a;--muted:#7a6a5f;--line:#e5d8c6;--red:#c0283a;--red-soft:#fde4e4;--green:#1f6b3a;--green-soft:#dff0e2;--gold:#d8a521;
+  --f-ui:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;--f-hand:"Gaegu","Nanum Pen Script",cursive;--f-cute:"Jua","Apple SD Gothic Neo",sans-serif}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg) radial-gradient(circle at 10% 0%,#fff6 0,#fff0 40%);color:var(--ink);font-family:var(--f-ui);line-height:1.5;-webkit-text-size-adjust:100%;min-height:100vh}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#snow i{position:absolute;top:-10px;color:#fff;text-shadow:0 0 3px #b9c9d6;animation:fall linear infinite;opacity:.85}
+@keyframes fall{to{transform:translateY(110vh) rotate(200deg)}}
+@media (prefers-reduced-motion:reduce){#snow{display:none}}
+#view{position:relative;z-index:1;max-width:34rem;margin:0 auto;padding:14px 14px 56px;display:flex;flex-direction:column;gap:.9rem}
+.hd{display:flex;align-items:center;gap:.6rem}.hd>div:nth-child(2){flex:1;min-width:0}
+.hd .lg{width:44px;height:44px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-size:1.5rem;box-shadow:0 4px 10px -4px #c0283a88}
+.hd b{font-family:var(--f-cute);font-size:1.25rem;font-weight:400;display:block;line-height:1.2}.hd small{color:var(--muted);font-size:.8rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:1.2rem;padding:1rem 1.1rem;box-shadow:0 8px 24px -18px #5a3a2088}
+.card h2{margin:0 0 .5rem;font-size:1.1rem;font-family:var(--f-cute);font-weight:400}
+.muted{color:var(--muted)}.small{font-size:.86rem}.c{text-align:center}
+.btn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;font-weight:700;padding:.7rem 1.1rem;border-radius:.9rem;cursor:pointer;background:var(--surface2);color:var(--ink);-webkit-tap-highlight-color:transparent;text-align:center}
+.btn:focus-visible{outline:3px solid var(--gold)}
+.btn.red{background:var(--red);color:#fff}.btn.green{background:var(--green);color:#fff}.btn.big{width:100%;font-size:1.12rem;padding:.95rem 1rem;font-family:var(--f-cute);font-weight:400;letter-spacing:.02em}
+.btn.sm{padding:.45rem .8rem;font-size:.88rem;border-radius:.7rem}.btn.line{background:transparent;border:1.5px solid var(--line)}
+.btn{white-space:nowrap}.adm #view{max-width:68rem}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}.row.end{justify-content:flex-end}.row.c{justify-content:center}
+.er{color:var(--red);font-weight:700;margin:.5rem 0 0}
+.ok{background:var(--green-soft);color:var(--green);border-radius:.9rem;padding:.7rem .9rem;font-weight:700}
+.warn{background:#fff4cf;color:#6b4e00;border-radius:.9rem;padding:.7rem .9rem;font-weight:600;font-size:.92rem}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2a1f1a;color:#fff;padding:.75rem 1.15rem;border-radius:999px;font-weight:700;max-width:92vw;z-index:9999;box-shadow:0 8px 24px -8px rgba(0,0,0,.45);text-align:center}
+.seg{display:flex;flex-wrap:wrap;gap:.35rem}.seg button{all:unset;cursor:pointer;padding:.45rem .8rem;border-radius:999px;background:var(--surface2);font-weight:700;font-size:.92rem}.seg button[aria-pressed="true"]{background:var(--green);color:#fff}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.6rem,1fr));gap:.4rem;margin-top:.6rem}
+.names button{all:unset;box-sizing:border-box;cursor:pointer;padding:.55rem .5rem;border-radius:.8rem;background:#fff;border:1.5px solid var(--line);font-weight:700;text-align:center;font-size:.95rem;line-height:1.2}
+.names button small{display:block;font-weight:500;color:var(--muted);font-size:.75rem}
+.names button:hover{border-color:var(--green)}.names button.sent{opacity:.5;cursor:default;background:var(--surface2)}
+.names button.sent::after{content:" ✓";color:var(--green)}
+.prog{display:flex;gap:.35rem;margin:.4rem 0}.prog i{flex:1;height:.7rem;border-radius:99px;background:var(--surface2)}.prog i.on{background:linear-gradient(90deg,var(--red),#e4574f)}
+.big1{font-family:var(--f-cute);font-size:2rem;line-height:1.1}
+.mbox{display:flex;align-items:center;gap:.9rem}.mbox .ic{font-size:2.6rem}
+.clock{font-family:var(--f-cute);font-size:1.25rem;color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem}.chips button{all:unset;cursor:pointer;font-size:.84rem;padding:.35rem .65rem;border-radius:999px;background:var(--green-soft);color:var(--green);font-weight:700}
+.cnt{font-family:ui-monospace,Menlo,monospace;font-size:.9rem;font-weight:700}.cnt.over{color:var(--red)}
+.tg{display:inline-block;font-size:.75rem;font-weight:800;padding:.1rem .5rem;border-radius:99px;background:var(--surface2)}
+/* ===== 편지지 ===== */
+.tpls{display:grid;grid-template-columns:repeat(2,1fr);gap:.8rem}
+.tpls button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:.35rem;align-items:center;font-weight:700;font-family:var(--f-cute);font-size:1rem;-webkit-tap-highlight-color:transparent}
+.tpls button .paper{width:100%;transition:transform .15s}.tpls button:hover .paper,.tpls button:focus-visible .paper{transform:translateY(-3px) rotate(-1deg)}
+.tpls button[aria-pressed="true"] .paper{outline:4px solid var(--gold);outline-offset:3px}
+.paper{position:relative;width:100%;aspect-ratio:5/7;border-radius:14px;overflow:hidden;container-type:inline-size;box-shadow:0 14px 30px -18px #3a2a1a99,0 2px 0 #0000000d;background:var(--pbg,#fffaf0);isolation:isolate}
+.paper.hasimg{background:var(--pbg,#fff) var(--img) center/cover no-repeat}.paper.hasimg .deco{display:none}
+.paper.hasimg .inner{background:rgba(255,255,255,.35)}.hasimg.p-holly .inner{inset:19% 11% 17% 11%}.hasimg.p-snow .inner{inset:12% 12% 30% 12%}.hasimg.p-cookie .inner{inset:12% 12% 25% 12%}.hasimg.p-night .inner{inset:9% 13% 31% 13%;background:rgba(255,255,255,.4)}
+.paper .deco{position:absolute;left:0;right:0;pointer-events:none;z-index:0}.paper .deco svg{display:block;width:100%;height:auto}
+.paper .deco.top{top:0}.paper .deco.bot{bottom:0}
+.paper .inner{position:absolute;inset:17% 9% 15% 9%;z-index:1;display:flex;flex-direction:column;border-radius:8px;background:var(--wbg,rgba(255,255,255,.55))}
+.paper .lines{background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--lh) - 1px),var(--ln,#e7d6bf) calc(var(--lh) - 1px),var(--ln,#e7d6bf) var(--lh));background-attachment:local}
+.paper .to,.paper .fr{font-family:var(--f-hand);font-weight:700;color:var(--pink,#a3263a);font-size:5.2cqw;padding:0 3cqw;line-height:1.3}
+.paper .fr{text-align:right;margin-top:auto}
+.paper .ta{all:unset;box-sizing:border-box;flex:1;width:100%;font-family:var(--f-hand);font-weight:700;color:#3a2a22;padding:0 3cqw;--lh:7cqw;font-size:4.5cqw;line-height:var(--lh);white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;overflow:auto;-webkit-user-select:text;user-select:text}
+.paper .ta::placeholder{color:#b9a48f}
+.paper .msg{flex:1;overflow:auto}
+.paper .pick{flex:1;overflow:auto;padding:2cqw 2.5cqw;font-size:3.6cqw}
+.paper .pick h3{margin:0 0 2cqw;font-family:var(--f-cute);font-weight:400;font-size:5.2cqw;color:var(--pink,#a3263a);text-align:center}
+.paper .pick .seg button{font-size:3.6cqw;padding:1.3cqw 2.4cqw}
+.paper .pick .names{grid-template-columns:repeat(3,1fr);gap:1.6cqw;margin-top:2.4cqw}
+.paper .pick .names button{font-size:3.9cqw;padding:2cqw 1cqw;border-radius:2.6cqw;background:rgba(255,255,255,.9)}
+.paper .pick .names button small{font-size:2.8cqw}
+.tname{font-size:.95rem;color:var(--muted);margin-top:.2rem}
+/* 편지지별 색 */
+.p-holly{--pbg:#fff9ee;--ln:#ecd9bd;--pink:#a3263a}
+.p-snow{--pbg:#eef6ff;--ln:#cfe0f3;--pink:#2c5d93;--wbg:rgba(255,255,255,.6)}
+.p-cookie{--pbg:#fff4e3;--ln:#efd3ab;--pink:#8a4b16;background:repeating-linear-gradient(45deg,#d63a3a 0 14px,#fff 14px 28px)}
+.p-cookie .inner{inset:15% 8% 13% 8%;background:#fff8ec}
+.p-night{--pbg:#15264a;--ln:#dfe6f3;--pink:#1b3a73;background:radial-gradient(circle at 80% 8%,#fff6 0 3%,transparent 3.5%),linear-gradient(#0f1d3d,#233b6e)}
+.p-night .inner{background:#fbfcff;inset:16% 9% 18% 9%}
+.p-tree{--pbg:#f3fbf2;--ln:#cfe5cf;--pink:#1f6b3a}
+.p-gift{--pbg:#fff2f4;--ln:#f2cdd3;--pink:#b0233f;background:#fff2f4 radial-gradient(#f6c9d0 1.4px,transparent 1.6px) 0 0/16px 16px}
+.p-gift .inner{background:rgba(255,255,255,.82)}
+/* 받은 카드 */
+.env{display:grid;grid-template-columns:repeat(auto-fill,minmax(7rem,1fr));gap:.7rem}
+.env button{all:unset;cursor:pointer;aspect-ratio:4/3;border-radius:.8rem;background:linear-gradient(160deg,#fff,#f3e6d3);border:1.5px solid var(--line);display:grid;place-items:center;position:relative;font-size:2.2rem;box-shadow:0 6px 14px -10px #5a3a2088}
+.env button::before{content:"";position:absolute;inset:0;background:linear-gradient(155deg,transparent 49%,var(--line) 50%,transparent 51%),linear-gradient(25deg,transparent 49%,var(--line) 50%,transparent 51%);border-radius:.8rem;opacity:.7}
+.env button.read{opacity:.65}
+.env button small{position:absolute;bottom:.3rem;font-size:.75rem;font-weight:700;color:var(--muted)}
+.nav3{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+/* 관리자 */
+table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{border:1px solid var(--line);padding:.35rem .45rem;text-align:left;vertical-align:top}th{background:var(--surface2);position:sticky;top:0}
+td{white-space:nowrap}td.msg{white-space:pre-wrap;min-width:16rem;max-width:30rem;white-space:pre-wrap;word-break:keep-all}
+tr.bad td{background:#fde4e4}tr.hid td{opacity:.45;text-decoration:line-through}
+.tw{max-height:70vh;overflow:auto;border-radius:.6rem}
+input,select{font:inherit;font-size:1rem;padding:.55rem .65rem;border:1.5px solid var(--line);border-radius:.7rem;background:#fff;color:var(--ink)}
+label.f{display:flex;flex-direction:column;gap:.2rem;font-weight:700;font-size:.9rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.6rem}
+.kpi{display:flex;gap:.6rem;flex-wrap:wrap}.kpi div{flex:1;min-width:6rem;background:var(--surface2);border-radius:.8rem;padding:.6rem .7rem}.kpi b{display:block;font-size:1.4rem}
+@media print{#snow,.noprint,.cgfs{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<div id="snow" aria-hidden="true"></div>
+<main id="view"><section class="card"><p class="muted">불러오는 중이에요…</p></section></main>
+
+<script type="module">
+/* ===================================================================
+ * 천곡중 3학년 크리스마스 카드 (2026-12-14) — 파이어베이스 cheongok-alimi
+ * - 학생: 학생용 알리미 [행사·체험]의 단추로 들어와요(주소 끝 #k=열쇠). 열쇠가 있어야 명단을 읽을 수 있어요.
+ * - 받은 친구에게는 보낸 사람이 보이지 않아요. 12월 25일 0시(설정)에 받은 본인만 열어요.
+ * - 관리자: card.html?admin (구글 로그인) — 설정·현황·카드 보기·숨기기·등록 풀기
+ * - 미리보기: card.html?mock (이 브라우저 안 가짜 저장소, &u=2 로 다른 학생, &reveal 로 공개 뒤 화면)
+ * 이 파일에는 학생 이름·열쇠가 없어요(공개 저장소).
+ * =================================================================== */
+const Q = new URLSearchParams(location.search);
+const MOCK = Q.has('mock'), ADMIN = Q.has('admin');
+if (ADMIN) document.body.classList.add('adm');
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}} };
+let toastT; function toast(m){let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',3200)}
+const CLASSES = ['3-1','3-2','3-3','3-4','3-5','3-6'];
+const isTest = sid => /_9\d$/.test(sid);
+const clsOf = sid => sid.split('_')[0], numOf = sid => +sid.split('_')[1];
+const chars = s => [...String(s||'')].length;
+
+/* 눈 내리기 */
+(function(){const b=$('#snow');if(!b)return;for(let i=0;i<22;i++){const x=document.createElement('i');x.textContent=['❄','✦','•'][i%3];x.style.left=Math.random()*100+'%';x.style.fontSize=(8+Math.random()*12)+'px';x.style.animationDuration=(9+Math.random()*12)+'s';x.style.animationDelay=(-Math.random()*20)+'s';b.appendChild(x)}})();
+
+/* ---------- 편지지 (캔바 그림을 card-<id>.png 로 이 저장소에 올리면 그 그림을 써요. 예: card-holly.png. 없으면 아래 그림으로) ---------- */
+const SV = {
+  holly:{top:`<svg viewBox="0 0 500 90"><g fill="#2f7a45"><path d="M40 30c20-10 40 0 50 15-18-2-30 6-50-15z"/><path d="M95 22c22-6 38 8 44 22-18-6-32-2-44-22z"/><path d="M360 22c-22-6-38 8-44 22 18-6 32-2 44-22z"/><path d="M460 30c-20-10-40 0-50 15 18-2 30 6 50-15z"/></g><g fill="#c0283a"><circle cx="92" cy="44" r="7"/><circle cx="104" cy="50" r="6"/><circle cx="408" cy="44" r="7"/><circle cx="396" cy="50" r="6"/></g><g fill="#d33a48"><path d="M250 40c-30-30-70-28-62 0 6 18 40 8 62 0z"/><path d="M250 40c30-30 70-28 62 0-6 18-40 8-62 0z"/><path d="M250 40l-26 46 14-4 12 8z"/><path d="M250 40l26 46-14-4-12 8z"/></g><circle cx="250" cy="40" r="10" fill="#a51f30"/><g fill="#d8a521"><path d="M170 18l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/><path d="M330 18l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></g></svg>`,
+         bot:`<svg viewBox="0 0 500 70"><g fill="#2f7a45"><path d="M20 60c25-25 55-20 70 0z"/><path d="M80 62c20-28 50-26 62 0z"/><path d="M480 60c-25-25-55-20-70 0z"/><path d="M420 62c-20-28-50-26-62 0z"/></g><g fill="#c0283a"><circle cx="88" cy="54" r="7"/><circle cx="412" cy="54" r="7"/><circle cx="100" cy="58" r="5"/></g><g fill="#d8a521" opacity=".9"><circle cx="200" cy="55" r="3"/><circle cx="250" cy="48" r="4"/><circle cx="300" cy="55" r="3"/></g></svg>`},
+  snow:{top:`<svg viewBox="0 0 500 90"><g fill="none" stroke="#8fb4dd" stroke-width="3" stroke-linecap="round">${[[50,30,14],[140,55,10],[250,28,16],[360,52,10],[455,30,14],[200,70,7],[310,75,7]].map(([x,y,r])=>`<g transform="translate(${x} ${y})"><path d="M0 -${r}V${r}M-${r} 0H${r}M-${r*.7} -${r*.7}L${r*.7} ${r*.7}M${r*.7} -${r*.7}L-${r*.7} ${r*.7}"/></g>`).join('')}</g></svg>`,
+        bot:`<svg viewBox="0 0 500 100"><path d="M0 80c80-20 160 10 250-5s170-15 250 0v25H0z" fill="#fff"/><g transform="translate(70 18)"><circle cx="0" cy="58" r="24" fill="#fff" stroke="#cfe0f3" stroke-width="2"/><circle cx="0" cy="22" r="17" fill="#fff" stroke="#cfe0f3" stroke-width="2"/><circle cx="-6" cy="19" r="2.2" fill="#2a1f1a"/><circle cx="6" cy="19" r="2.2" fill="#2a1f1a"/><path d="M0 24l12 3-12 2z" fill="#f08a24"/><path d="M-18 4h36l-4-14h-28z" fill="#2c5d93"/><path d="M-16 36c10 6 22 6 32 0v7c-10 5-22 5-32 0z" fill="#c0283a"/></g><g fill="#2f7a45"><path d="M400 82l22-50 22 50z"/><path d="M445 85l16-36 16 36z"/><path d="M360 86l14-30 14 30z"/></g></svg>`},
+  cookie:{top:`<svg viewBox="0 0 500 70"><path d="M0 10Q125 45 250 10T500 10" fill="none" stroke="#5a4636" stroke-width="2"/>${[30,80,130,180,230,280,330,380,430,470].map((x,i)=>`<circle cx="${x}" cy="${18+Math.round(14*Math.sin(i))+8}" r="7" fill="${['#e64a4a','#f2c230','#3aa564','#3d8ae0'][i%4]}"/>`).join('')}</svg>`,
+          bot:`<svg viewBox="0 0 500 90"><g transform="translate(60 10)" fill="#b8733a"><circle cx="20" cy="14" r="13"/><rect x="4" y="24" width="32" height="34" rx="12"/><rect x="-6" y="28" width="16" height="9" rx="4"/><rect x="30" y="28" width="16" height="9" rx="4"/><rect x="6" y="52" width="10" height="20" rx="5"/><rect x="24" y="52" width="10" height="20" rx="5"/></g><g fill="#fff"><circle cx="75" cy="22" r="2"/><circle cx="85" cy="22" r="2"/><circle cx="80" cy="42" r="2"/><circle cx="80" cy="52" r="2"/></g><g transform="translate(420 6)"><path d="M10 80V20a14 14 0 0 1 28 0" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M10 80V20a14 14 0 0 1 28 0" fill="none" stroke="#d63a3a" stroke-width="10" stroke-dasharray="7 7" stroke-linecap="round"/></g><g transform="translate(320 30)"><rect x="0" y="10" width="38" height="44" rx="6" fill="#c0283a"/><path d="M38 20c14 0 14 22 0 22" fill="none" stroke="#c0283a" stroke-width="6"/><path d="M8 4c0-6 8-6 8 0M22 4c0-6 8-6 8 0" stroke="#bbb" stroke-width="2" fill="none"/></g></svg>`},
+  night:{top:`<svg viewBox="0 0 500 90">${[[40,20],[90,50],[150,18],[210,44],[300,16],[350,50],[420,26],[470,60],[260,62],[120,72]].map(([x,y],i)=>`<path transform="translate(${x} ${y}) scale(${.6+.15*(i%3)})" d="M0-8l2.4 5.6 6 .6-4.6 4 1.4 6L0 5l-5.2 3.2 1.4-6-4.6-4 6-.6z" fill="#f6d46b"/>`).join('')}<circle cx="430" cy="34" r="20" fill="#fff4c2"/><circle cx="440" cy="28" r="18" fill="#1a2c55"/></svg>`,
+         bot:`<svg viewBox="0 0 500 110"><path d="M0 90h500v20H0z" fill="#eef3fb"/><g fill="#0d1a36"><path d="M20 90V60l25-18 25 18v30z"/><path d="M90 90V50h50v40z"/><path d="M150 90V66l20-14 20 14v24z"/><path d="M320 90V58l22-16 22 16v32z"/><path d="M380 90V48h46v42z"/><path d="M440 90V64l22-14 22 14v26z"/></g><g fill="#f6d46b"><rect x="40" y="66" width="8" height="8"/><rect x="104" y="60" width="8" height="8"/><rect x="122" y="72" width="8" height="8"/><rect x="336" y="64" width="8" height="8"/><rect x="396" y="60" width="8" height="8"/><rect x="458" y="70" width="8" height="8"/></g><g transform="translate(250 8)"><path d="M0 0l28 40H-28z" fill="#2f7a45"/><path d="M0 22l36 44H-36z" fill="#2f7a45"/><path d="M0 46l42 44H-42z" fill="#2f7a45"/><rect x="-6" y="88" width="12" height="10" fill="#6b4226"/><path d="M0-10l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#f6d46b"/><g fill="#f6d46b"><circle cx="-12" cy="34" r="3"/><circle cx="14" cy="54" r="3"/><circle cx="-20" cy="74" r="3"/><circle cx="22" cy="80" r="3"/></g></g></svg>`},
+  tree:{top:`<svg viewBox="0 0 500 80"><path d="M0 8Q250 60 500 8" fill="none" stroke="#2f7a45" stroke-width="6"/>${[60,130,200,250,300,370,440].map((x,i)=>`<circle cx="${x}" cy="${8+Math.round(52*(1-Math.pow((x-250)/250,2))*.5)+10}" r="8" fill="${['#c0283a','#d8a521','#3d8ae0'][i%3]}"/>`).join('')}</svg>`,
+        bot:`<svg viewBox="0 0 500 100">${[[40,1],[110,.8],[180,1.1],[320,1.1],[390,.8],[460,1]].map(([x,s])=>`<g transform="translate(${x} ${100-80*s}) scale(${s})"><path d="M0 0l24 34H-24z M0 20l30 38H-30z M0 42l36 38H-36z" fill="#2f7a45"/><rect x="-5" y="78" width="10" height="8" fill="#6b4226"/><path d="M0-9l2.5 5.5 6 .6-4.5 4 1.3 6L0 4l-5.3 3.1 1.3-6-4.5-4 6-.6z" fill="#d8a521"/></g>`).join('')}<text x="250" y="80" text-anchor="middle" font-size="34" font-family="Jua,sans-serif" fill="#c0283a">Merry Christmas</text></svg>`},
+  gift:{top:`<svg viewBox="0 0 500 80"><g transform="translate(40 14)"><rect y="16" width="56" height="44" rx="5" fill="#c0283a"/><rect x="24" y="16" width="8" height="44" fill="#f6d46b"/><path d="M28 16c-18-18-30-4-18 0zM28 16c18-18 30-4 18 0z" fill="#f6d46b"/></g><g transform="translate(404 18)"><rect y="14" width="52" height="40" rx="5" fill="#1f6b3a"/><rect x="22" y="14" width="8" height="40" fill="#fff"/><path d="M26 14c-16-16-28-4-16 0zM26 14c16-16 28-4 16 0z" fill="#fff"/></g><text x="250" y="52" text-anchor="middle" font-size="30" font-family="Jua,sans-serif" fill="#b0233f">♡ Merry Christmas ♡</text></svg>`,
+        bot:`<svg viewBox="0 0 500 70">${[60,140,220,300,380,450].map((x,i)=>`<g transform="translate(${x} 20)"><rect y="10" width="34" height="30" rx="4" fill="${['#c0283a','#d8a521','#1f6b3a','#3d8ae0','#c0283a','#e07aa0'][i]}"/><rect x="14" y="10" width="6" height="30" fill="#fff" opacity=".85"/></g>`).join('')}</svg>`}
+};
+const TPLS = [['holly','빨간 리본'],['snow','눈사람'],['cookie','쿠키·코코아'],['night','별빛 마을'],['tree','트리 숲'],['gift','선물 상자']].map(([id,name])=>({id,name}));
+const IMG = {};   /* 캔바 그림이 있으면 {id: true} */
+TPLS.forEach(t=>{const im=new Image();im.onload=()=>{IMG[t.id]=1;render()};im.src='card-'+t.id+'.png'});
+function paper(tid, inner, extra=''){const t=TPLS.find(x=>x.id===tid)||TPLS[0],s=SV[t.id]||SV.holly;
+  return `<div class="paper p-${t.id} ${IMG[t.id]?'hasimg':''} ${extra}" style="${IMG[t.id]?`--img:url('card-${t.id}.png')`:''}"><div class="deco top">${s.top}</div><div class="deco bot">${s.bot}</div><div class="inner">${inner}</div></div>`}
+
+/* ---------- 좋은 말만: 이런 낱말이 있으면 보내지 않아요 ---------- */
+const BAD = ['씨발','시발','씨바','시바','ㅅㅂ','ㅆㅂ','ㅅ1ㅂ','병신','븅신','ㅂㅅ','지랄','ㅈㄹ','존나','졸라','ㅈㄴ','개새','새끼','ㅅㄲ','썅','염병','꺼져','닥쳐','죽어','죽을래','죽여','뒤져','뒤질','미친놈','미친년','미친','ㅁㅊ','또라이','돌아이','찐따','븅','등신','멍청','바보','돼지','뚱땡','못생','못난','한남','한녀','느금','니애미','니엄마','애미','애비','패드립','섹스','야동','변태','꼴보기','재수없','짜증나','싫어','극혐','혐오','쓰레기','개같','개빡','ㅗ','fuck','shit','bitch'];
+function badWord(s){const t=String(s||'').toLowerCase().replace(/[\s.,!?~^*_\-+=/\\|'"`:;()[\]{}<>@#$%&0-9]/g,'');return BAD.find(w=>t.includes(w))||''}
+const STARTS = {s:['1년 동안 같은 반이라 즐거웠어! ','너의 웃는 얼굴 덕분에 힘이 났어. ','그때 도와줘서 정말 고마웠어. ','너는 ○○할 때 정말 멋져! ','고등학교 가서도 응원할게! ','메리 크리스마스! 늘 행복하길 바라 🎄'],
+  t:['선생님, 1년 동안 감사했습니다. ','선생님 덕분에 ○○이(가) 즐거웠어요. ','선생님 수업이 기억에 남아요. ','늘 건강하세요! ','메리 크리스마스! 🎄']};
+
+/* ===================================================================
+ * 저장소: 진짜(파이어베이스) / 가짜(미리보기)
+ * =================================================================== */
+let api;
+const now = () => Date.now() + (api && api.skew || 0);
+if (MOCK) api = mockApi();
+else { try { api = await fbApi(); } catch(e) {
+  document.querySelector('#view').innerHTML = `<section class="card"><h2>연결하지 못했어요</h2><p>카드 저장소(파이어베이스)에 연결하지 못했어요. 인터넷이 잘 되는지 확인해 주세요. 학교 와이파이가 막혀 있으면 휴대폰 데이터로 바꿔 보세요.</p><p class="small muted">${String(e&&e.message||e).replace(/[<>&]/g,'')}</p><button class="btn green" onclick="location.reload()">다시 연결</button></section>`;
+  throw e; } }
+
+async function fbApi(){
+  if (!window.FB_CONFIG) throw new Error('config.js 없음');
+  const V='10.12.2', B='https://www.gstatic.com/firebasejs/'+V+'/';
+  const [{initializeApp},A,F] = await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+  const app = initializeApp(window.FB_CONFIG), auth = A.getAuth(app), db = F.getFirestore(app);
+  const {doc,getDoc,getDocs,setDoc,deleteDoc,updateDoc,writeBatch,collection,collectionGroup,query,where,onSnapshot,serverTimestamp,increment} = F;
+  const o = { skew:0, uid:'', admin:false, email:'' };
+  try{const t0=Date.now(),r=await fetch(location.pathname+'?t='+t0,{method:'HEAD',cache:'no-store'}),t1=Date.now(),d=Date.parse(r.headers.get('date')||'');if(d)o.skew=d+500-(t0+t1)/2}catch(e){}
+  o.ready = new Promise(res=>{A.onAuthStateChanged(auth, async u=>{
+    if(!u){ if(!ADMIN){ try{await A.signInAnonymously(auth)}catch(e){o.err='연결하지 못했어요. 인터넷을 확인하고 새로고침해 주세요.';res()} } else res(); return; }
+    o.uid=u.uid; o.email=u.email||''; o.admin=!u.isAnonymous && (window.JR_ADMINS||[]).includes(u.email); res(); if(o.onAuth)o.onAuth();
+  })});
+  o.login = () => A.signInWithPopup(auth, new A.GoogleAuthProvider());
+  o.logout = () => A.signOut(auth);
+  o.watchCfg = cb => onSnapshot(doc(db,'xmas','cfg'), s=>cb(s.exists()?s.data():null), ()=>cb(null));
+  o.roster = async h => { const d=await getDoc(doc(db,'xmasRoster',h)); return d.exists()?d.data():null; };
+  o.meGet = async sid => { try{const d=await getDoc(doc(db,'xmasMe',sid)); if(!d.exists())return {st:'none'}; return d.data().uid===o.uid?{st:'mine'}:{st:'other'}}catch(e){ if(e&&e.code==='permission-denied')return {st:'other'}; throw e } };
+  o.register = (sid,data) => setDoc(doc(db,'xmasMe',sid), {...data, uid:o.uid, at:serverTimestamp()});
+  o.sent = async () => { const q=await getDocs(query(collection(db,'xmasSent'),where('uid','==',o.uid))); return q.docs.map(d=>d.data()); };
+  o.boxN = async sid => { try{const d=await getDoc(doc(db,'xmasBox',sid)); return d.exists()?(d.data().n||0):0}catch(e){return 0} };
+  o.send = async ({from,fname,to,tpl,msg}) => {
+    const id = doc(collection(db,'xmasFrom')).id, b = writeBatch(db), at = serverTimestamp();
+    b.set(doc(db,'xmasIn',to,'xc',id), {tpl,msg,at});
+    b.set(doc(db,'xmasFrom',id), {from,fname,to,uid:o.uid,at,tpl});
+    b.set(doc(db,'xmasSent',from+'__'+to), {uid:o.uid,id,from,to,at});
+    b.set(doc(db,'xmasBox',to), {n:increment(1)}, {merge:true});
+    await b.commit(); return id;
+  };
+  o.inbox = async sid => { const q=await getDocs(collection(db,'xmasIn',sid,'xc')); return q.docs.map(d=>({id:d.id,...d.data(),at:d.data().at&&d.data().at.toMillis?d.data().at.toMillis():0})); };
+  /* 관리자 */
+  const ms = v => v&&v.toMillis?v.toMillis():(+v||0);
+  o.adm = {
+    all: async () => { const [c,f,m,b,r] = await Promise.all([getDocs(collectionGroup(db,'xc')),getDocs(collection(db,'xmasFrom')),getDocs(collection(db,'xmasMe')),getDocs(collection(db,'xmasBox')),getDocs(collection(db,'xmasRoster'))]);
+      const cards={}; c.docs.forEach(d=>{cards[d.id]={...d.data(),at:ms(d.data().at)}});
+      return { cards, from:f.docs.map(d=>({id:d.id,...d.data(),at:ms(d.data().at)})), me:m.docs.map(d=>({sid:d.id,...d.data(),at:ms(d.data().at)})), box:Object.fromEntries(b.docs.map(d=>[d.id,d.data().n||0])),
+        roster: r.docs.map(d=>d.data()).sort((a,b)=>(b.at||0)-(a.at||0))[0]||null }; },
+    saveCfg: c => setDoc(doc(db,'xmas','cfg'), c, {merge:true}),
+    hide: async (f,msg) => { const b=writeBatch(db); b.delete(doc(db,'xmasIn',f.to,'xc',f.id)); b.update(doc(db,'xmasFrom',f.id),{hid:true,msg}); b.set(doc(db,'xmasBox',f.to),{n:increment(-1)},{merge:true}); await b.commit(); },
+    unbind: sid => deleteDoc(doc(db,'xmasMe',sid)),
+    boxAdd: (to,k) => setDoc(doc(db,'xmasBox',to),{n:increment(k)},{merge:true}),
+    wipe: async list => { for(let i=0;i<list.length;i+=100){const b=writeBatch(db);list.slice(i,i+100).forEach(p=>b.delete(doc(db,...p)));await b.commit()} },
+    allSent: async () => (await getDocs(collection(db,'xmasSent'))).docs.map(d=>({key:d.id,...d.data()}))
+  };
+  return o;
+}
+
+/* 가짜 저장소 — 미리보기·시험용(이 브라우저 안에서만) */
+function mockApi(){
+  const KEY='xm.mock', uid='u'+(Q.get('u')||'1');
+  const L=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}, W=d=>localStorage.setItem(KEY,JSON.stringify(d));
+  let D=L(); if(!D){const fam='김이박최정강조윤장임한오서신권황안송류홍',giv=['민준','서연','도윤','하은','지호','수아','예준','지우','시우','하린','주원','유나','지훈','채원','건우','서윤','현우','다은','우진','예린','선우','소율','연우','지아'];
+    const s={};CLASSES.forEach((c,ci)=>{for(let n=1;n<=23;n++)s[c+'_'+n]=fam[(n*7+ci*3)%fam.length]+giv[(n+ci*5)%giv.length]});s['3-1_99']='시험학생가';s['3-2_99']='시험학생나';
+    const t={};['김선규','유종현','박준상','이지연','전민정','양선희'].forEach(x=>t['t_'+x]=x);
+    D={cfg:{title:'2026 천곡중 3학년 크리스마스 카드',from:Date.now()-36e5,to:Date.now()+864e5,reveal:Date.now()+2*864e5,min:5,max:300},roster:{s,t},me:{},box:{},sent:{},from:{},inn:{}};W(D)}
+  if(Q.has('reveal')){D.cfg.reveal=Date.now()-1000;W(D)}
+  const o={skew:0,uid,admin:ADMIN,email:'mock',ready:Promise.resolve()};
+  const deny=()=>{const e=new Error('permission-denied');e.code='permission-denied';throw e};
+  o.watchCfg=cb=>setTimeout(()=>cb(D.cfg),10);
+  o.roster=async h=>h?D.roster:null;
+  o.meGet=async sid=>{const m=D.me[sid];return !m?{st:'none'}:m.uid===uid?{st:'mine'}:{st:'other'}};
+  o.register=async(sid,data)=>{if(D.me[sid])deny();if(!(sid in D.roster.s)&&!(sid in D.roster.t))deny();D.me[sid]={...data,uid,at:Date.now()};W(D)};
+  o.sent=async()=>Object.values(D.sent).filter(x=>x.uid===uid);
+  o.boxN=async sid=>D.box[sid]||0;
+  o.send=async({from,fname,to,tpl,msg})=>{await new Promise(r=>setTimeout(r,250));const n=Date.now();if(!(n>=D.cfg.from&&n<=D.cfg.to))deny();if((D.me[from]||{}).uid!==uid)deny();const k=from+'__'+to;if(D.sent[k])deny();if(chars(msg)>D.cfg.max||chars(msg)<5)deny();
+    const id='m'+n.toString(36);(D.inn[to]=D.inn[to]||{})[id]={tpl,msg,at:n};D.from[id]={from,fname,to,uid,at:n,tpl};D.sent[k]={uid,id,from,to,at:n};D.box[to]=(D.box[to]||0)+1;W(D);return id};
+  o.inbox=async sid=>{if(Date.now()<D.cfg.reveal||(D.me[sid]||{}).uid!==uid)deny();return Object.entries(D.inn[sid]||{}).map(([id,v])=>({id,...v}))};
+  o.login=async()=>{};o.logout=async()=>{};
+  o.adm={all:async()=>{const cards={};Object.values(D.inn).forEach(m=>Object.entries(m).forEach(([id,v])=>cards[id]=v));return{cards,from:Object.entries(D.from).map(([id,v])=>({id,...v})),me:Object.entries(D.me).map(([sid,v])=>({sid,...v})),box:D.box,roster:D.roster}},
+    saveCfg:async c=>{Object.assign(D.cfg,c);W(D)},hide:async(f,msg)=>{delete (D.inn[f.to]||{})[f.id];D.from[f.id].hid=true;D.from[f.id].msg=msg;D.box[f.to]--;W(D)},
+    unbind:async sid=>{delete D.me[sid];W(D)},boxAdd:async(to,k)=>{D.box[to]=(D.box[to]||0)+k;W(D)},allSent:async()=>Object.entries(D.sent).map(([key,v])=>({key,...v})),
+    wipe:async list=>{list.forEach(p=>{if(p[0]==='xmasFrom')delete D.from[p[1]];if(p[0]==='xmasSent')delete D.sent[p[1]];if(p[0]==='xmasMe')delete D.me[p[1]];if(p[0]==='xmasBox')delete D.box[p[1]];if(p[0]==='xmasIn')delete (D.inn[p[1]]||{})[p[3]]});W(D)}};
+  return o;
+}
+
+/* ===================================================================
+ * 상태
+ * =================================================================== */
+const S = { cfg:null, R:null, k:'', tk:'', h:'', me:null, meSt:'', sent:[], box:0, step:'home', tpl:'', to:'', msg:'', sure:false, busy:false, err:'', pickCls:'', inbox:null, open:-1, read:{}, reg:null, A:null, aTab:'set', aQ:'', who:'s' };
+try { S.me = JSON.parse(ls.get('xm.me') || 'null'); } catch(e) {}
+try { S.read = JSON.parse(ls.get('xm.read') || '{}'); } catch(e) {}
+/* 주소 끝 #k=열쇠&tk=선생님열쇠 → 이 기기에 기억하고 주소에서는 지워요 */
+(function(){const H=new URLSearchParams(location.hash.slice(1));if(H.get('k')){ls.set('xm.k',H.get('k'));if(H.get('tk'))ls.set('xm.tk',H.get('tk'));history.replaceState(null,'',location.pathname+location.search)}
+  S.k=MOCK?'mock':(ls.get('xm.k')||'');S.tk=MOCK?(Q.has('t')?'mock':''):(ls.get('xm.tk')||'')})();
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,40)}
+const nameOf = sid => !S.R ? '' : sid.startsWith('t_') ? (S.R.t||{})[sid]||sid.slice(2) : (S.R.s||{})[sid]||'';
+const label = sid => sid.startsWith('t_') ? nameOf(sid)+' 선생님' : `${clsOf(sid).replace('3-','3학년 ')}반 ${nameOf(sid)}`;
+const phase = () => { const c=S.cfg; if(!c) return 'none'; const n=now(); return n<c.from?'soon':n<=c.to?'open':'closed'; };
+const revealed = () => !!(S.cfg && S.cfg.reveal && now() >= S.cfg.reveal);
+const MIN = () => +(S.cfg&&S.cfg.min)||5, MAX = () => +(S.cfg&&S.cfg.max)||300;
+const md = ms => { const d=new Date(ms+9*3600e3); return `${d.getUTCMonth()+1}월 ${d.getUTCDate()}일 ${d.toISOString().slice(11,16)}` };
+const left = ms => { const s=Math.max(0,Math.ceil(ms/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60; return d?`${d}일 ${h}시간 ${m}분`:h?`${h}시간 ${m}분 ${x}초`:`${m}분 ${String(x).padStart(2,'0')}초` };
+const typing = () => { const a=document.activeElement; return a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName); };
+
+/* ===================================================================
+ * 시작
+ * =================================================================== */
+async function start(){
+  await api.ready;
+  if (ADMIN) { if (api.admin) loadAdmin(); render(); api.onAuth = () => { if (api.admin) loadAdmin(); render(); }; return; }
+  if (api.err) { S.err = api.err; render(); return; }
+  api.watchCfg(c => { S.cfg = c; if (revealed() && S.meSt==='mine' && S.inbox==null) refresh().then(()=>{ if(!typing()) render(); }); if (!typing()) render(); });
+  if (!S.k) { render(); return; }
+  S.h = MOCK ? 'mock' : await sha('cheongok-xmas|' + S.k);
+  try { S.R = await api.roster(S.h); } catch(e) { S.R = null; }
+  if (!S.R) { S.k=''; ls.set('xm.k',null); S.err='열쇠가 맞지 않아요. 학생용 알리미 [행사·체험]의 단추로 다시 들어와 주세요.'; render(); return; }
+  if (S.me) await checkMe(); else render();
+}
+async function checkMe(){
+  try { const r = await api.meGet(S.me.sid); S.meSt = r.st; } catch(e) { S.meSt = 'error'; }
+  if (S.meSt === 'mine') await refresh(); render();
+}
+async function refresh(){
+  if (!S.me) return;
+  try { S.sent = await api.sent(); } catch(e) {}
+  try { S.box = await api.boxN(S.me.sid); } catch(e) {}
+  if (revealed() && S.inbox==null) { try { S.inbox = (await api.inbox(S.me.sid)).sort((a,b)=>(a.at||0)-(b.at||0)); } catch(e) { S.inbox = null; } }
+}
+setInterval(()=>{ if(!typing() && !ADMIN && (S.step==='home') && document.visibilityState==='visible') { const c=document.querySelector('[data-clock]'); if(c) c.textContent=left(+c.dataset.clock-now()); } },1000);
+
+/* ===================================================================
+ * 화면
+ * =================================================================== */
+function head(){ const t=(S.cfg&&S.cfg.title)||'천곡중 3학년 크리스마스 카드';
+  return `<header class="hd"><div class="lg" aria-hidden="true">🎄</div><div><b>${esc(t)}</b><small>받은 친구에게는 보낸 사람이 보이지 않아요 · 12월 25일에 열려요</small></div><div data-fs-slot style="align-self:flex-start"></div></header>`; }
+function render(){
+  const v=$('#view'); let h=head();
+  if (ADMIN) { v.innerHTML = h + vAdmin(); return; }
+  if (S.err && !S.k) { v.innerHTML = h + `<section class="card"><h2>들어오는 길</h2><p class="er">${esc(S.err)}</p>${vNoKey()}</section>`; return; }
+  if (!S.k) { v.innerHTML = h + `<section class="card"><h2>학생용 알리미에서 들어와 주세요</h2>${vNoKey()}</section>`; return; }
+  if (!S.R) { v.innerHTML = h + `<section class="card"><p class="muted">명단을 불러오는 중이에요…</p></section>`; return; }
+  if (!S.me || S.meSt==='none' || S.meSt==='other' || S.meSt==='error' || S.reg) { v.innerHTML = h + vWho(); return; }
+  if (S.meSt !== 'mine') { v.innerHTML = h + `<section class="card"><p class="muted">확인하는 중이에요…</p></section>`; return; }
+  if (S.step==='tpl'||S.step==='to'||S.step==='msg') { v.innerHTML = h + vWrite(); afterWrite(); return; }
+  if (S.step==='done') { v.innerHTML = h + vDone(); return; }
+  if (S.step==='read') { v.innerHTML = h + vRead(); return; }
+  v.innerHTML = h + vHome();
+}
+function vNoKey(){ return `<p>학생용 알리미 → <b>[행사·체험]</b> 맨 위의 <b>🎄 크리스마스 카드</b> 단추를 누르면 바로 들어와요.</p>
+  <p class="small muted">선생님께 받은 열쇠가 있으면 넣어 주세요.</p><form id="kF" class="row"><input id="kIn" placeholder="열쇠" autocomplete="off" style="flex:1"><button class="btn green">들어가기</button></form>`; }
+
+/* ---------- 나는 누구? ---------- */
+function vWho(){
+  const isT = S.who==='t' && S.tk;
+  if (S.reg) { const r=S.reg; return `<section class="card"><h2>이 이름이 맞나요?</h2><p class="big1 c" style="margin:.6rem 0">${esc(label(r.sid))}${r.sid.startsWith('t_')?'':` <small class="muted" style="font-size:1rem">${numOf(r.sid)}번</small>`}</p>
+    <p class="warn">⚠ 꼭 <b>내 이름</b>으로 등록해요. 다른 사람으로 등록하면 그 친구가 카드를 받을 수 없어요. 처음 등록한 이 기기에서만 내 카드를 볼 수 있어요.</p>
+    <div class="row" style="margin-top:.8rem"><button class="btn line" data-regno="1">아니요, 다시 고를게요</button><button class="btn red" style="flex:1" data-regok="1" ${S.busy?'disabled':''}>${S.busy?'등록하는 중…':'네, 저예요'}</button></div>${S.err?`<p class="er">${esc(S.err)}</p>`:''}</section>`; }
+  let msg='';
+  if (S.me && S.meSt==='other') msg=`<p class="er">「${esc(label(S.me.sid))}」(은)는 이미 다른 기기에서 등록했어요. 내가 등록한 기기로 들어오거나, 담임 선생님께 '등록 풀기'를 부탁해 주세요.</p>`;
+  if (S.me && S.meSt==='error') msg=`<p class="er">확인하지 못했어요. 인터넷을 확인하고 <button class="btn sm" data-retry="1">다시 시도</button></p>`;
+  const tabs = `<div class="seg" role="group">${CLASSES.map(c=>`<button data-pc="${c}" aria-pressed="${!isT&&S.pickCls===c}">${c.slice(2)}반</button>`).join('')}${S.tk?`<button data-pc="t" aria-pressed="${isT}">선생님</button>`:''}</div>`;
+  let list='';
+  if (isT) list = `<div class="names">${Object.keys(S.R.t||{}).sort((a,b)=>a.localeCompare(b,'ko')).map(sid=>`<button data-reg="${esc(sid)}">${esc(nameOf(sid))}</button>`).join('')}</div>`;
+  else if (S.pickCls) { const L=Object.keys(S.R.s||{}).filter(x=>clsOf(x)===S.pickCls&&!isTest(x)).sort((a,b)=>numOf(a)-numOf(b));
+    list = `<div class="names">${L.map(sid=>`<button data-reg="${sid}"><small>${numOf(sid)}번</small>${esc(nameOf(sid))}</button>`).join('')}</div>`; }
+  const tests = Q.has('test') ? Object.keys(S.R.s||{}).filter(isTest) : [];
+  return `<section class="card"><h2>🙋 먼저 나를 골라요</h2><p class="small muted">${S.tk?'반 또는 [선생님]을 누르고 내 이름을 골라요.':'내 반을 누르고 내 이름을 골라요.'} 한 번만 하면 이 기기에 기억해요.</p>${msg}${tabs}${list}
+    ${tests.length?`<details style="margin-top:.9rem"><summary class="small muted">🧪 시험용(선생님 시험할 때만)</summary><div class="names">${tests.map(sid=>`<button data-reg="${sid}"><small>${clsOf(sid)}</small>${esc(nameOf(sid))}</button>`).join('')}</div></details>`:''}</section>`;
+}
+
+/* ---------- 첫 화면 ---------- */
+function vHome(){
+  const p=phase(), isT=S.me.sid.startsWith('t_'), n=S.sent.length, m=MIN(), c=S.cfg||{};
+  let h=`<section class="card"><div class="row" style="justify-content:space-between"><div><b style="font-size:1.1rem">🎅 ${esc(label(S.me.sid))}</b>${isT?'':` <span class="tg">${numOf(S.me.sid)}번</span>`}</div><button class="btn sm line" data-meout="1">내가 아니에요</button></div></section>`;
+  if (!isT) {
+    if (p==='soon') h+=`<section class="card c"><h2>✉️ 카드 쓰기는 곧 열려요</h2><p class="big1">${md(c.from)}</p><p class="muted small">남은 시간 <b data-clock="${c.from}">${left(c.from-now())}</b></p></section>`;
+    else if (p==='open') h+=`<section class="card"><h2>✉️ 카드 보내기 미션</h2><p style="margin:.2rem 0">친구·선생님 <b>${m}명 이상</b>에게 따뜻한 카드를 보내요.</p>
+      <div class="prog" aria-label="${n}/${m}">${Array.from({length:m},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>
+      <p style="margin:.2rem 0 .8rem;font-weight:700">${n>=m?`🎉 미션 완료! (${n}장) 더 보내도 좋아요.`:`지금 <b style="color:var(--red)">${n}장</b> / ${m}장 — ${m-n}장 남았어요`}</p>
+      <button class="btn red big" data-go="tpl">💌 카드 쓰기</button>
+      <p class="small muted" style="margin:.7rem 0 0">💡 받는 친구에게 내 이름은 보이지 않아요. 하지만 나쁜 말을 쓰면 선생님이 확인해요. 좋은 말만 써 주세요.</p></section>`;
+    else h+=`<section class="card"><h2>✉️ 카드 쓰기는 끝났어요</h2><p class="muted">보낸 카드 <b>${n}장</b> — 고마워요!</p></section>`;
+    if (n) h+=`<section class="card"><h2>📤 내가 보낸 사람 (${n})</h2><div class="chips">${S.sent.slice().sort((a,b)=>(a.to>b.to?1:-1)).map(x=>`<span class="tg">${esc(x.to.startsWith('t_')?nameOf(x.to)+' 선생님':nameOf(x.to))}</span>`).join(' ')}</div><p class="small muted" style="margin:.5rem 0 0">보낸 카드는 고칠 수 없어요.</p></section>`;
+  }
+  /* 우편함 */
+  if (!revealed()) h+=`<section class="card"><div class="mbox"><div class="ic">📮</div><div><h2 style="margin:0">나에게 온 카드 <span style="color:var(--red)">${S.box}장</span></h2>
+      <p class="small muted" style="margin:.1rem 0">${S.box?'누가 보냈는지는 비밀이에요.':'아직 없어요. 곧 올 거예요!'} 카드는 <b>${c.reveal?md(c.reveal):'12월 25일 0시'}</b>에 열려요.</p>
+      ${c.reveal?`<p class="clock" style="margin:.2rem 0 0">🎁 <span data-clock="${c.reveal}">${left(c.reveal-now())}</span> 남았어요</p>`:''}</div></div>
+      <div class="row end" style="margin-top:.4rem"><button class="btn sm line" data-reload="1">새로 고침</button></div></section>`;
+  else { const L=S.inbox;
+    h+=`<section class="card"><h2>🎁 나에게 온 카드 ${L?L.length:S.box}장</h2>${L==null?`<p class="muted">불러오는 중… <button class="btn sm" data-reload="1">다시</button></p>`:!L.length?`<p class="muted">이번에는 카드가 없어요. 그래도 메리 크리스마스! 🎄</p>`:
+      `<p class="small muted">봉투를 눌러 열어 봐요. 누가 보냈는지는 비밀이에요 🤫</p><div class="env">${L.map((x,i)=>`<button data-open="${i}" class="${S.read[x.id]?'read':''}" aria-label="${i+1}번째 카드">💌<small>${S.read[x.id]?'읽음':'NEW'}</small></button>`).join('')}</div>`}</section>`; }
+  return h;
+}
+
+/* ---------- 쓰기: ① 편지지 → ② 받는 사람 → ③ 글 ---------- */
+function vWrite(){
+  const stepN={tpl:1,to:2,msg:3}[S.step];
+  let h=`<section class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">💌 카드 쓰기 <span class="tg">${stepN}/3</span></h2><button class="btn sm line" data-go="home">처음으로</button></div>`;
+  if (S.step==='tpl') return h+`<p class="small muted">① 마음에 드는 편지지를 골라요.</p><div class="tpls">${TPLS.map(t=>`<button data-tpl="${t.id}" aria-pressed="${S.tpl===t.id}">${paper(t.id,'')}<span>${esc(t.name)}</span></button>`).join('')}</div></section>`;
+  if (S.step==='to') {
+    const sentTo=new Set(S.sent.map(x=>x.to)), me=S.me.sid, pc=S.pickCls||clsOf(me)||'3-1', isT=pc==='t';
+    const L = isT ? Object.keys(S.R.t||{}).sort((a,b)=>a.localeCompare(b,'ko')) : Object.keys(S.R.s||{}).filter(x=>clsOf(x)===pc&&x!==me&&(isTest(me)||!isTest(x))).sort((a,b)=>numOf(a)-numOf(b));
+    const inner=`<div class="pick"><h3>② 누구에게 보낼까요?</h3><div class="seg" role="group" style="justify-content:center">${CLASSES.map(c=>`<button data-tc="${c}" aria-pressed="${pc===c}">${c.slice(2)}반</button>`).join('')}<button data-tc="t" aria-pressed="${isT}">선생님</button></div>
+      <div class="names">${L.map(sid=>{const s=sentTo.has(sid);return `<button data-to="${esc(sid)}" class="${s?'sent':''}" ${s?'aria-disabled="true"':''}>${isT?'':`<small>${numOf(sid)}번</small>`}${esc(nameOf(sid))}</button>`}).join('')||'<p class="muted c">고를 사람이 없어요</p>'}</div></div>`;
+    return h+`<p class="small muted">② 편지지 안에서 받을 사람을 눌러요. ✓는 이미 보낸 사람이에요.</p>${paper(S.tpl,inner)}<div class="row" style="margin-top:.7rem"><button class="btn line" data-go="tpl">← 편지지 바꾸기</button></div></section>`;
+  }
+  const n=chars(S.msg), bad=badWord(S.msg), over=n>MAX(), short=n<5, isT=S.to.startsWith('t_');
+  const inner=`<div class="to">To. ${esc(isT?nameOf(S.to)+' 선생님':nameOf(S.to))}${isT?'께':'에게'}</div><textarea class="ta lines" id="msgTa" maxlength="${MAX()+50}" placeholder="여기에 마음을 담아 써 주세요 (최대 ${MAX()}자)">${esc(S.msg)}</textarea><div class="fr">From. 🎅 비밀 산타</div>`;
+  return h+`<p class="small muted">③ 편지지에 바로 써요. 받는 사람에게 내 이름은 보이지 않아요.</p>${paper(S.tpl,inner)}
+    <div class="row" style="justify-content:space-between;margin:.55rem 0 .3rem"><span class="small muted">이렇게 시작해 봐요 ↓</span><span class="cnt ${over?'over':''}" id="cnt">${n} / ${MAX()}자</span></div>
+    <div class="chips">${STARTS[isT?'t':'s'].map((x,i)=>`<button data-st="${i}">${esc(x.trim())}</button>`).join('')}</div>
+    <p class="er" id="badMsg" ${bad?'':'hidden'}>🙅 「${esc(bad)}」 같은 말은 보낼 수 없어요. 친구가 기분 좋을 말로 바꿔 주세요.</p>
+    ${S.err?`<p class="er">${esc(S.err)}</p>`:''}
+    <div class="row" style="margin-top:.8rem"><button class="btn line" data-go="to">← 받는 사람 바꾸기</button>
+    ${S.sure?`<button class="btn red" style="flex:1" data-send="1" ${S.busy?'disabled':''}>${S.busy?'보내는 중…':'✅ 정말 보내기 (고칠 수 없어요)'}</button>`:`<button class="btn green" style="flex:1" id="sendBtn" data-sure="1" ${bad||over||short?'disabled':''}>💌 보내기</button>`}</div></section>`;
+}
+function afterWrite(){ const ta=$('#msgTa'); if(!ta)return; ta.addEventListener('input',()=>{S.msg=ta.value;S.sure=false;const n=chars(S.msg),bad=badWord(S.msg),c=$('#cnt'),b=$('#sendBtn'),m=$('#badMsg');
+  if(c){c.textContent=`${n} / ${MAX()}자`;c.classList.toggle('over',n>MAX())} if(m){m.hidden=!bad;if(bad)m.innerHTML=`🙅 「${esc(bad)}」 같은 말은 보낼 수 없어요. 친구가 기분 좋을 말로 바꿔 주세요.`}
+  if(b)b.disabled=!!bad||n>MAX()||n<5; else if($('[data-send]')){const p=ta.selectionStart;render();const t2=$('#msgTa');if(t2){t2.focus();t2.setSelectionRange(p,p)}} }); }
+function vDone(){ const n=S.sent.length, m=MIN(), last=S.sent[S.sent.length-1];
+  return `<section class="card c"><p style="font-size:3rem;margin:.2rem 0">💌</p><h2>${esc(last?(last.to.startsWith('t_')?nameOf(last.to)+' 선생님께':nameOf(last.to)+'에게'):'')} 카드를 보냈어요!</h2>
+    <div class="prog">${Array.from({length:m},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div><p style="font-weight:700">${n>=m?`🎉 미션 완료! (${n}장)`:`${n} / ${m}장 — ${m-n}장 더 보내 볼까요?`}</p>
+    <div class="row c" style="margin-top:.6rem"><button class="btn line" data-go="home">처음 화면</button><button class="btn red" data-go="tpl">💌 다음 카드 쓰기</button></div></section>`; }
+
+/* ---------- 받은 카드 보기 ---------- */
+function vRead(){ const L=S.inbox||[], i=Math.max(0,Math.min(L.length-1,S.open)), x=L[i]; if(!x) { S.step='home'; return vHome(); }
+  S.read[x.id]=1; ls.set('xm.read',JSON.stringify(S.read));
+  const n=chars(x.msg), fs=n<70?6.2:n<140?5.4:n<220?4.8:4.3, isT=S.me.sid.startsWith('t_');
+  const inner=`<div class="to">To. ${esc(isT?nameOf(S.me.sid)+' 선생님께':nameOf(S.me.sid)+'에게')}</div><div class="msg ta lines" style="--lh:${(fs*1.55).toFixed(2)}cqw;font-size:${fs}cqw">${esc(x.msg)}</div><div class="fr">From. 🎅 비밀 산타</div>`;
+  return `<section class="card"><div class="nav3"><button class="btn sm line" data-go="home">← 우편함</button><b>${i+1} / ${L.length}</b><span class="row"><button class="btn sm" data-open="${i-1}" ${i<=0?'disabled':''} aria-label="앞 카드">◀</button><button class="btn sm" data-open="${i+1}" ${i>=L.length-1?'disabled':''} aria-label="다음 카드">▶</button></span></div></section>
+    <div id="readPaper">${paper(x.tpl,inner)}</div>
+    <div class="row c noprint"><button class="btn green" data-save="1">📷 그림으로 저장</button></div>`; }
+
+/* ===================================================================
+ * 관리자
+ * =================================================================== */
+async function loadAdmin(){ try { S.A = await api.adm.all(); S.A.sentAll = await api.adm.allSent(); if(S.A.roster) S.R=S.A.roster; } catch(e) { S.A={err:String(e.message||e)}; } render(); }
+const kst = ms => ms?new Date(ms+9*3600e3).toISOString().slice(0,16):'';
+const fromKst = s => s?new Date(s+':00+09:00').getTime():0;
+function vAdmin(){
+  if (!api.admin) return `<section class="card"><h2>🔐 관리자 화면</h2><p>관리자 구글 계정(${esc((window.JR_ADMINS||[]).join(', '))})으로 로그인해요.</p>${api.email?`<p class="er">${esc(api.email)} 계정은 관리자가 아니에요.</p>`:''}<button class="btn green" data-login="1">구글로 로그인</button></section>`;
+  const A=S.A; if(!A) return `<section class="card"><p class="muted">불러오는 중…</p></section>`; if(A.err) return `<section class="card"><p class="er">${esc(A.err)}</p><button class="btn" data-areload="1">다시</button></section>`;
+  const T=[['set','⚙ 설정'],['stat','📊 현황'],['cards','💌 카드 보기'],['me','🙋 등록']];
+  let h=`<section class="card noprint"><div class="row" style="justify-content:space-between"><div class="seg">${T.map(([k,n])=>`<button data-at="${k}" aria-pressed="${S.aTab===k}">${n}</button>`).join('')}</div><span class="row"><button class="btn sm" data-areload="1">새로 고침</button><button class="btn sm line" data-logout="1">로그아웃</button></span></div></section>`;
+  if (S.aTab==='set') { const c=S.cfg||{};
+    h+=`<section class="card"><h2>⚙ 설정</h2><div class="grid2"><label class="f">제목<input id="cT" value="${esc(c.title||'')}"></label><label class="f">쓰기 시작<input type="datetime-local" id="cF" value="${kst(c.from)}"></label><label class="f">쓰기 마감<input type="datetime-local" id="cTo" value="${kst(c.to)}"></label>
+      <label class="f">카드 공개(받은 사람이 열기)<input type="datetime-local" id="cR" value="${kst(c.reveal)}"></label><label class="f">최소 보낼 장수<input type="number" id="cM" min="1" max="20" value="${esc(c.min||5)}"></label><label class="f">글자 수 최대<input type="number" id="cX" min="50" max="300" value="${esc(c.max||300)}"></label></div>
+      <div class="row" style="margin-top:.8rem"><button class="btn green" data-csave="1">저장</button><span class="small muted">시험하려면 '쓰기 시작'을 지금보다 앞으로 당겨요. 학생 링크는 알리미 [행사·체험] 단추에 들어 있어요.</span></div>
+      <p class="warn" style="margin-top:.8rem">🧪 시험: 학생 링크 주소 끝의 card.html 뒤에 <b>?test</b>를 붙여(card.html?test#k=…) 두 브라우저(예: 휴대폰과 컴퓨터)에서 열어 '시험용' 3-1 시험학생가 · 3-2 시험학생나로 등록하고 서로 보내 봐요. 공개 시각을 지금보다 앞으로 당기면 받은 카드도 열려요(시험 뒤 12/25 0시로 되돌리기).
+        <br><button class="btn sm" data-wipetest="1" style="margin-top:.4rem">🧹 시험 자료 모두 지우기</button></p></section>`; }
+  if (S.aTab==='stat') h+=vStat();
+  if (S.aTab==='cards') h+=vCards();
+  if (S.aTab==='me') h+=vMeList();
+  return h;
+}
+function vStat(){ const A=S.A, R=S.R||{s:{},t:{}}, sentBy={}, recv=A.box||{};
+  (A.from||[]).filter(f=>!f.hid).forEach(f=>sentBy[f.from]=(sentBy[f.from]||0)+1);
+  const reg=new Set((A.me||[]).map(m=>m.sid)), m=MIN();
+  const stu=Object.keys(R.s).filter(x=>!isTest(x)).sort((a,b)=>clsOf(a)===clsOf(b)?numOf(a)-numOf(b):a<b?-1:1);
+  const tot=(A.from||[]).filter(f=>!f.hid).length, done=stu.filter(x=>(sentBy[x]||0)>=m).length, zero=stu.filter(x=>!(recv[x]>0));
+  let h=`<section class="card"><h2>📊 현황</h2><div class="kpi"><div><b>${tot}</b>보낸 카드</div><div><b>${reg.size}</b>등록한 사람</div><div><b>${done}/${stu.length}</b>${m}장 이상 보낸 학생</div><div><b>${zero.length}</b>한 장도 못 받은 학생</div></div>
+    ${zero.length?`<p class="warn" style="margin-top:.7rem">📭 아직 한 장도 못 받은 학생: ${zero.map(x=>`${clsOf(x)} ${numOf(x)}번 ${esc(nameOf(x))}`).join(', ')}</p>`:''}</section>`;
+  CLASSES.forEach(c=>{const L=stu.filter(x=>clsOf(x)===c);h+=`<section class="card"><h2>${c}반</h2><div class="tw"><table><tr><th>번호</th><th>이름</th><th>등록</th><th>보낸 장수</th><th>받은 장수</th></tr>${L.map(x=>`<tr><td>${numOf(x)}</td><td>${esc(nameOf(x))}</td><td>${reg.has(x)?'✓':''}</td><td style="${(sentBy[x]||0)<m?'color:var(--red);font-weight:700':''}">${sentBy[x]||0}</td><td>${recv[x]||0}</td></tr>`).join('')}</table></div></section>`});
+  const tL=Object.keys(R.t||{}).filter(x=>recv[x]);
+  if (tL.length) h+=`<section class="card"><h2>선생님께 온 카드</h2><p>${tL.map(x=>`${esc(nameOf(x))} ${recv[x]}장`).join(' · ')}</p></section>`;
+  return h; }
+function vCards(){ const A=S.A, q=S.aQ.trim(); let L=(A.from||[]).map(f=>({...f,msg:f.hid?f.msg:(A.cards[f.id]||{}).msg||''})).sort((a,b)=>(b.at||0)-(a.at||0));
+  if (q) L=L.filter(f=>(f.msg+nameOf(f.from)+nameOf(f.to)+f.fname).includes(q));
+  const bad=L.filter(f=>badWord(f.msg)).length;
+  return `<section class="card"><h2>💌 카드 보기 <span class="tg">${L.length}장</span>${bad?` <span class="tg" style="background:var(--red-soft);color:var(--red)">확인 필요 ${bad}</span>`:''}</h2>
+    <p class="small muted">관리자만 보는 화면이에요(학생에게 보낸 사람은 보이지 않아요). 문제 있는 카드는 [숨기기]를 누르면 받은 학생에게 가지 않아요.</p>
+    <div class="row"><input id="aQ" placeholder="이름·낱말 찾기" value="${esc(S.aQ)}" style="flex:1"><button class="btn sm" data-print="1">🖨 인쇄</button></div>
+    <div class="tw" style="margin-top:.6rem"><table><tr><th>시각</th><th>보낸 사람</th><th>받는 사람</th><th>내용</th><th></th></tr>${L.map(f=>`<tr class="${f.hid?'hid':badWord(f.msg)?'bad':''}"><td>${kst(f.at).slice(5).replace('T',' ')}</td><td>${esc(label(f.from))}</td><td>${esc(label(f.to))}</td><td class="msg">${esc(f.msg)}</td><td>${f.hid?'숨김':`<button class="btn sm" data-hide="${f.id}">숨기기</button>`}</td></tr>`).join('')}</table></div></section>`; }
+function vMeList(){ const L=(S.A.me||[]).sort((a,b)=>a.sid<b.sid?-1:1);
+  return `<section class="card"><h2>🙋 등록한 사람 <span class="tg">${L.length}</span></h2><p class="small muted">기기를 바꿔서 '이미 다른 기기에서 등록했어요'가 나오는 학생은 [등록 풀기]를 누르면 새 기기에서 다시 등록할 수 있어요. (이미 보낸 카드는 그대로)</p>
+    <div class="tw"><table><tr><th>누구</th><th>등록 시각</th><th></th></tr>${L.map(m=>`<tr><td>${esc(label(m.sid))}${m.sid.startsWith('t_')?'':' '+numOf(m.sid)+'번'}</td><td>${kst(m.at).replace('T',' ')}</td><td><button class="btn sm" data-unbind="${esc(m.sid)}">등록 풀기</button></td></tr>`).join('')}</table></div></section>`; }
+
+/* ===================================================================
+ * 누르기
+ * =================================================================== */
+document.addEventListener('submit', e => { if (e.target.id==='kF') { e.preventDefault(); const v=$('#kIn').value.trim(); if(v){ls.set('xm.k',v);location.reload()} } });
+document.addEventListener('input', e => { if (e.target.id==='aQ') { S.aQ=e.target.value; clearTimeout(S.qT); S.qT=setTimeout(()=>{const p=e.target.selectionStart;render();const i=$('#aQ');if(i){i.focus();i.setSelectionRange(p,p)}},300); } });
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
+  if (d.pc) { if(d.pc==='t'){S.who='t'}else{S.who='s';S.pickCls=d.pc} render(); return; }
+  if (d.reg) { S.reg={sid:d.reg}; S.err=''; render(); window.scrollTo(0,0); return; }
+  if (d.regno) { S.reg=null; render(); return; }
+  if (d.regok) { const sid=S.reg.sid; S.busy=true; S.err=''; render();
+    try { const st=(await api.meGet(sid)).st;
+      if (st==='other') { S.err='이 이름은 이미 다른 기기에서 등록했어요. 내 이름이 맞다면 담임 선생님께 말해 주세요.'; }
+      else { if (st==='none') await api.register(sid, sid.startsWith('t_')?{name:nameOf(sid),h:S.h,tc:S.tk}:{name:nameOf(sid),h:S.h});
+        S.me={sid,name:nameOf(sid)}; ls.set('xm.me',JSON.stringify(S.me)); S.meSt='mine'; S.reg=null; await refresh(); toast('등록했어요! 🎄'); }
+    } catch(er) { S.err = er&&er.code==='permission-denied'?'등록하지 못했어요. 이미 다른 기기에서 등록했거나 열쇠가 맞지 않아요.':'등록하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'; }
+    S.busy=false; render(); return; }
+  if (d.retry) { checkMe(); return; }
+  if (d.meout) { if(!confirm('다른 사람으로 다시 고를까요? (지금 등록은 이 기기에 그대로 남아요)'))return; S.me=null; ls.set('xm.me',null); S.meSt=''; S.sent=[]; S.box=0; S.inbox=null; render(); return; }
+  if (d.go) { if (d.go==='tpl' && phase()!=='open' && !MOCK) { toast('지금은 카드를 쓸 수 없어요.'); return; }
+    S.step=d.go; S.err=''; S.sure=false; if(d.go==='home'){S.msg='';S.to='';refresh().then(()=>{if(S.step==='home')render()})} if(d.go==='to'&&!S.pickCls)S.pickCls=clsOf(S.me.sid); render(); window.scrollTo(0,0); return; }
+  if (d.tpl) { S.tpl=d.tpl; S.step=S.to?'msg':'to'; if(!S.pickCls)S.pickCls=clsOf(S.me.sid); render(); window.scrollTo(0,0); return; }
+  if (d.tc) { S.pickCls=d.tc; render(); return; }
+  if (d.to) { if (b.classList.contains('sent')) { toast('이미 카드를 보낸 사람이에요.'); return; } if (S.to!==d.to) S.msg=''; S.to=d.to; S.step='msg'; S.sure=false; render(); window.scrollTo(0,0); return; }
+  if (d.st) { const x=STARTS[S.to.startsWith('t_')?'t':'s'][+d.st]; S.msg=(S.msg&&!/\s$/.test(S.msg)?S.msg+' ':S.msg)+x; S.sure=false; render(); const ta=$('#msgTa'); if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)} return; }
+  if (d.sure) { const t=$('#msgTa'); if(t)S.msg=t.value; if(badWord(S.msg)||chars(S.msg)>MAX()||chars(S.msg)<5)return; S.sure=true; render(); return; }
+  if (d.send) { if (S.busy) return; S.busy=true; S.err=''; render();
+    try { await api.send({from:S.me.sid,fname:S.me.name,to:S.to,tpl:S.tpl,msg:S.msg.trim()}); S.sent.push({to:S.to,from:S.me.sid}); S.msg=''; S.to=''; S.step='done'; S.sure=false; refresh(); }
+    catch(er) { S.sure=false; S.err = er&&er.code==='permission-denied' ? (S.sent.some(x=>x.to===S.to)?'이미 이 사람에게 보냈어요.':phase()!=='open'?'카드 쓰는 시간이 아니에요.':'보내지 못했어요. 이미 보낸 사람이거나 글이 너무 길어요. 처음 화면에서 다시 해 보세요.') : '보내지 못했어요. 인터넷을 확인하고 다시 눌러 주세요(쓴 글은 그대로 있어요).'; }
+    S.busy=false; render(); return; }
+  if (d.reload) { S.inbox=null; await refresh(); render(); return; }
+  if (d.open!=null) { S.open=+d.open; S.step='read'; render(); window.scrollTo(0,0); return; }
+  if (d.save) { saveImg(); return; }
+  /* 관리자 */
+  if (d.login) { api.login().catch(()=>toast('로그인하지 못했어요. 팝업 차단을 풀어 주세요.')); return; }
+  if (d.logout) { await api.logout(); location.reload(); return; }
+  if (d.areload) { S.A=null; render(); loadAdmin(); return; }
+  if (d.at) { S.aTab=d.at; render(); return; }
+  if (d.print) { window.print(); return; }
+  if (d.csave) { const c={title:$('#cT').value.trim(),from:fromKst($('#cF').value),to:fromKst($('#cTo').value),reveal:fromKst($('#cR').value),min:Math.max(1,+$('#cM').value||5),max:Math.min(300,Math.max(50,+$('#cX').value||300))};
+    if(!(c.from&&c.to&&c.reveal)||c.from>=c.to){toast('시각을 확인해 주세요.');return} try{await api.adm.saveCfg(c);toast('저장했어요.')}catch(er){toast('저장하지 못했어요: '+(er.message||er))} return; }
+  if (d.hide) { const f=S.A.from.find(x=>x.id===d.hide); if(!f||!confirm('이 카드를 숨길까요? 받은 학생에게 가지 않아요.'))return; try{await api.adm.hide(f,(S.A.cards[f.id]||{}).msg||'');toast('숨겼어요.');loadAdmin()}catch(er){toast('하지 못했어요: '+(er.message||er))} return; }
+  if (d.unbind) { if(!confirm(label(d.unbind)+' 등록을 풀까요?'))return; try{await api.adm.unbind(d.unbind);toast('풀었어요.');loadAdmin()}catch(er){toast('하지 못했어요.')} return; }
+  if (d.wipetest) { if(!confirm('시험학생(99번)과 관련된 카드·기록을 모두 지울까요?'))return; const A=S.A, P=[];
+    (A.from||[]).filter(f=>isTest(f.from)||isTest(f.to)).forEach(f=>{P.push(['xmasFrom',f.id]);P.push(['xmasIn',f.to,'xc',f.id])});
+    (A.sentAll||[]).filter(s=>isTest(s.from)||isTest(s.to)).forEach(s=>P.push(['xmasSent',s.key]));
+    (A.me||[]).filter(m=>isTest(m.sid)).forEach(m=>P.push(['xmasMe',m.sid]));
+    Object.keys(A.box||{}).filter(isTest).forEach(k=>P.push(['xmasBox',k]));
+    const tTo=(A.from||[]).filter(f=>isTest(f.from)&&!isTest(f.to)).map(f=>f.to); /* 시험학생이 진짜 사람에게 보낸 것: 받은 수도 고쳐요 */
+    try{await api.adm.wipe(P);for(const t of tTo){await api.adm.boxAdd(t,-1);} toast(`지웠어요(${P.length}개).`);loadAdmin()}catch(er){toast('하지 못했어요: '+(er.message||er))} return; }
+});
+
+/* 받은 카드를 그림으로 저장 (html2canvas — cdnjs) */
+async function saveImg(){ const el=$('#readPaper .paper'); if(!el)return;
+  try { if(!window.html2canvas){await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+    const c=await window.html2canvas(el,{scale:2,backgroundColor:null,useCORS:true}); const a=document.createElement('a'); a.href=c.toDataURL('image/png'); a.download='크리스마스카드.png'; document.body.appendChild(a); a.click(); a.remove(); }
+  catch(e){ toast('저장하지 못했어요. 화면을 캡처해 주세요.'); } }
+
+render(); start();
+</script>
+</body>
+</html>
