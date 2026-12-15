@@ -107,7 +107,14 @@ input,select{font:inherit;font-size:1rem;padding:.55rem .65rem;border:1.5px soli
 label.f{display:flex;flex-direction:column;gap:.2rem;font-weight:700;font-size:.9rem}
 .grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.6rem}
 .kpi{display:flex;gap:.6rem;flex-wrap:wrap}.kpi div{flex:1;min-width:6rem;background:var(--surface2);border-radius:.8rem;padding:.6rem .7rem}.kpi b{display:block;font-size:1.4rem}
-@media print{#snow,.noprint,.cgfs{display:none!important}body{background:#fff}}
+/* 쪽지·선생님 카드 인쇄 */
+.pins{display:grid;grid-template-columns:repeat(3,1fr);gap:0;background:#fff;border:1px dashed #999}
+.pin{border:1px dashed #999;padding:.55rem .6rem;display:flex;flex-direction:column;gap:.15rem;min-height:4.2rem;break-inside:avoid}
+.pin .ph{font-size:.72rem;color:#b3202e;font-weight:800}.pin .pn{font-size:.9rem}.pin .pc{font-size:1rem}.pin .pc b{font-size:1.35rem;letter-spacing:.18em;font-family:ui-monospace,Menlo,monospace}.pin .pt{font-size:.62rem;color:#666;line-height:1.3}
+.tprint{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}.tp{break-inside:avoid}
+@media print{#snow,.noprint,.cgfs,.hd{display:none!important}body{background:#fff}#view{max-width:none;padding:0}.adm #view{max-width:none}
+  .pins{grid-template-columns:repeat(3,1fr)}.pin{min-height:33mm}@page{size:A4;margin:8mm}
+  .tprint{gap:6mm}.paper{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -214,6 +221,7 @@ async function fbApi(){
     saveCfg: c => setDoc(doc(db,'xmas','cfg'), c, {merge:true}),
     hide: async (f,msg) => { const b=writeBatch(db); b.delete(doc(db,'xmasIn',f.to,'xc',f.id)); b.update(doc(db,'xmasFrom',f.id),{hid:true,msg}); b.set(doc(db,'xmasBox',f.to),{n:increment(-1)},{merge:true}); await b.commit(); },
     unbind: sid => deleteDoc(doc(db,'xmasMe',sid)),
+    codes: async () => { const d=await getDoc(doc(db,'xmasAdm','codes')); return d.exists()?(d.data().s||{}):{}; },
     boxAdd: (to,k) => setDoc(doc(db,'xmasBox',to),{n:increment(k)},{merge:true}),
     wipe: async list => { for(let i=0;i<list.length;i+=100){const b=writeBatch(db);list.slice(i,i+100).forEach(p=>b.delete(doc(db,...p)));await b.commit()} },
     allSent: async () => (await getDocs(collection(db,'xmasSent'))).docs.map(d=>({key:d.id,...d.data()}))
@@ -227,15 +235,15 @@ function mockApi(){
   const L=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}, W=d=>localStorage.setItem(KEY,JSON.stringify(d));
   let D=L(); if(!D){const fam='김이박최정강조윤장임한오서신권황안송류홍',giv=['민준','서연','도윤','하은','지호','수아','예준','지우','시우','하린','주원','유나','지훈','채원','건우','서윤','현우','다은','우진','예린','선우','소율','연우','지아'];
     const s={};CLASSES.forEach((c,ci)=>{for(let n=1;n<=23;n++)s[c+'_'+n]=fam[(n*7+ci*3)%fam.length]+giv[(n+ci*5)%giv.length]});s['3-1_99']='시험학생가';s['3-2_99']='시험학생나';
-    const t={};['김선규','유종현','박준상','이지연','전민정','양선희'].forEach(x=>t['t_'+x]=x);
-    D={cfg:{title:'2026 천곡중 3학년 크리스마스 카드',from:Date.now()-36e5,to:Date.now()+864e5,reveal:Date.now()+2*864e5,min:5,max:300},roster:{s,t},me:{},box:{},sent:{},from:{},inn:{}};W(D)}
+    const t={};['김선규','유종현','박준상','이지연','전민정','양선희','민혜영','염혜영'].forEach(x=>t['t_'+x]=x);
+    D={codes:Object.fromEntries(Object.keys(s).map(k=>[k,'123456'])),ttl:{t_민혜영:'교장',t_염혜영:'교감'},cfg:{title:'2026 천곡중 3학년 크리스마스 카드',from:Date.now()-36e5,to:Date.now()+864e5,reveal:Date.now()+2*864e5,min:5,max:300},roster:{s,t},me:{},box:{},sent:{},from:{},inn:{}};W(D)}
   if(Q.has('reveal')){D.cfg.reveal=Date.now()-1000;W(D)}
   const o={skew:0,uid,admin:ADMIN,email:'mock',ready:Promise.resolve()};
   const deny=()=>{const e=new Error('permission-denied');e.code='permission-denied';throw e};
   o.watchCfg=cb=>setTimeout(()=>cb(D.cfg),10);
-  o.roster=async h=>h?D.roster:null;
+  o.roster=async h=>h?{...D.roster,ttl:D.ttl}:null;
   o.meGet=async sid=>{const m=D.me[sid];return !m?{st:'none'}:m.uid===uid?{st:'mine'}:{st:'other'}};
-  o.register=async(sid,data)=>{if(D.me[sid])deny();if(!(sid in D.roster.s)&&!(sid in D.roster.t))deny();D.me[sid]={...data,uid,at:Date.now()};W(D)};
+  o.register=async(sid,data)=>{if(!sid.startsWith('t_')){if(data.ph!==await sha('cheongok-xmas-code|'+sid+'|123456'))deny()}else if(D.me[sid])deny();if(!(sid in D.roster.s)&&!(sid in D.roster.t))deny();D.me[sid]={...data,uid,at:Date.now()};W(D)};
   o.sent=async()=>Object.values(D.sent).filter(x=>x.uid===uid);
   o.boxN=async sid=>D.box[sid]||0;
   o.send=async({from,fname,to,tpl,msg})=>{await new Promise(r=>setTimeout(r,250));const n=Date.now();if(!(n>=D.cfg.from&&n<=D.cfg.to))deny();if((D.me[from]||{}).uid!==uid)deny();const k=from+'__'+to;if(D.sent[k])deny();if(chars(msg)>D.cfg.max||chars(msg)<5)deny();
@@ -244,7 +252,7 @@ function mockApi(){
   o.login=async()=>{};o.logout=async()=>{};
   o.adm={all:async()=>{const cards={};Object.values(D.inn).forEach(m=>Object.entries(m).forEach(([id,v])=>cards[id]=v));return{cards,from:Object.entries(D.from).map(([id,v])=>({id,...v})),me:Object.entries(D.me).map(([sid,v])=>({sid,...v})),box:D.box,roster:D.roster}},
     saveCfg:async c=>{Object.assign(D.cfg,c);W(D)},hide:async(f,msg)=>{delete (D.inn[f.to]||{})[f.id];D.from[f.id].hid=true;D.from[f.id].msg=msg;D.box[f.to]--;W(D)},
-    unbind:async sid=>{delete D.me[sid];W(D)},boxAdd:async(to,k)=>{D.box[to]=(D.box[to]||0)+k;W(D)},allSent:async()=>Object.entries(D.sent).map(([key,v])=>({key,...v})),
+    unbind:async sid=>{delete D.me[sid];W(D)},codes:async()=>D.codes,boxAdd:async(to,k)=>{D.box[to]=(D.box[to]||0)+k;W(D)},allSent:async()=>Object.entries(D.sent).map(([key,v])=>({key,...v})),
     wipe:async list=>{list.forEach(p=>{if(p[0]==='xmasFrom')delete D.from[p[1]];if(p[0]==='xmasSent')delete D.sent[p[1]];if(p[0]==='xmasMe')delete D.me[p[1]];if(p[0]==='xmasBox')delete D.box[p[1]];if(p[0]==='xmasIn')delete (D.inn[p[1]]||{})[p[3]]});W(D)}};
   return o;
 }
@@ -260,7 +268,8 @@ try { S.read = JSON.parse(ls.get('xm.read') || '{}'); } catch(e) {}
   S.k=MOCK?'mock':(ls.get('xm.k')||'');S.tk=MOCK?(Q.has('t')?'mock':''):(ls.get('xm.tk')||'')})();
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,40)}
 const nameOf = sid => !S.R ? '' : sid.startsWith('t_') ? (S.R.t||{})[sid]||sid.slice(2) : (S.R.s||{})[sid]||'';
-const label = sid => sid.startsWith('t_') ? nameOf(sid)+' 선생님' : `${clsOf(sid).replace('3-','3학년 ')}반 ${nameOf(sid)}`;
+const tName = sid => { const t=((S.R||{}).ttl||{})[sid]; return nameOf(sid)+(t?' '+t:'')+' 선생님'; };
+const label = sid => sid.startsWith('t_') ? tName(sid) : `${clsOf(sid).replace('3-','3학년 ')}반 ${nameOf(sid)}`;
 const phase = () => { const c=S.cfg; if(!c) return 'none'; const n=now(); return n<c.from?'soon':n<=c.to?'open':'closed'; };
 const revealed = () => !!(S.cfg && S.cfg.reveal && now() >= S.cfg.reveal);
 const MIN = () => +(S.cfg&&S.cfg.min)||5, MAX = () => +(S.cfg&&S.cfg.max)||300;
@@ -319,10 +328,12 @@ function vNoKey(){ return `<p>학생용 알리미 → <b>[행사·체험]</b> �
 function vWho(){
   const isT = S.who==='t' && S.tk;
   if (S.reg) { const r=S.reg; return `<section class="card"><h2>이 이름이 맞나요?</h2><p class="big1 c" style="margin:.6rem 0">${esc(label(r.sid))}${r.sid.startsWith('t_')?'':` <small class="muted" style="font-size:1rem">${numOf(r.sid)}번</small>`}</p>
-    <p class="warn">⚠ 꼭 <b>내 이름</b>으로 등록해요. 다른 사람으로 등록하면 그 친구가 카드를 받을 수 없어요. 처음 등록한 이 기기에서만 내 카드를 볼 수 있어요.</p>
+    ${r.sid.startsWith('t_')?`<p class="warn">⚠ 꼭 <b>내 이름</b>으로 등록해요. 처음 등록한 이 기기에서 받은 카드를 볼 수 있어요.</p>`:
+    `<label class="f" style="margin:.4rem 0 .6rem">🎫 카드 번호 <small class="muted" style="font-weight:500">(선생님께 받은 쪽지의 숫자 6자리)</small><input id="pinIn" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="예: 482913" value="${esc(S.pin||'')}" style="font-size:1.4rem;letter-spacing:.3em;text-align:center"></label>
+    <p class="small muted" style="margin:0">처음 한 번만 넣으면 이 기기에서는 다시 넣지 않아요. 다른 기기로 바꿀 때도 이름과 카드 번호를 넣으면 돼요. 카드 번호는 친구에게 보여 주지 마세요.</p>`}
     <div class="row" style="margin-top:.8rem"><button class="btn line" data-regno="1">아니요, 다시 고를게요</button><button class="btn red" style="flex:1" data-regok="1" ${S.busy?'disabled':''}>${S.busy?'등록하는 중…':'네, 저예요'}</button></div>${S.err?`<p class="er">${esc(S.err)}</p>`:''}</section>`; }
   let msg='';
-  if (S.me && S.meSt==='other') msg=`<p class="er">「${esc(label(S.me.sid))}」(은)는 이미 다른 기기에서 등록했어요. 내가 등록한 기기로 들어오거나, 담임 선생님께 '등록 풀기'를 부탁해 주세요.</p>`;
+  if (S.me && S.meSt==='other') msg=`<p class="er">「${esc(label(S.me.sid))}」(은)는 다른 기기에서 쓰고 있어요. ${S.me.sid.startsWith('t_')?'관리자에게 등록 풀기를 부탁해 주세요.':'이 기기에서 쓰려면 이름을 다시 누르고 카드 번호를 넣어 주세요.'}</p>`;
   if (S.me && S.meSt==='error') msg=`<p class="er">확인하지 못했어요. 인터넷을 확인하고 <button class="btn sm" data-retry="1">다시 시도</button></p>`;
   const tabs = `<div class="seg" role="group">${CLASSES.map(c=>`<button data-pc="${c}" aria-pressed="${!isT&&S.pickCls===c}">${c.slice(2)}반</button>`).join('')}${S.tk?`<button data-pc="t" aria-pressed="${isT}">선생님</button>`:''}</div>`;
   let list='';
@@ -346,7 +357,7 @@ function vHome(){
       <button class="btn red big" data-go="tpl">💌 카드 쓰기</button>
       <p class="small muted" style="margin:.7rem 0 0">💡 받는 친구에게 내 이름은 보이지 않아요. 하지만 나쁜 말을 쓰면 선생님이 확인해요. 좋은 말만 써 주세요.</p></section>`;
     else h+=`<section class="card"><h2>✉️ 카드 쓰기는 끝났어요</h2><p class="muted">보낸 카드 <b>${n}장</b> — 고마워요!</p></section>`;
-    if (n) h+=`<section class="card"><h2>📤 내가 보낸 사람 (${n})</h2><div class="chips">${S.sent.slice().sort((a,b)=>(a.to>b.to?1:-1)).map(x=>`<span class="tg">${esc(x.to.startsWith('t_')?nameOf(x.to)+' 선생님':nameOf(x.to))}</span>`).join(' ')}</div><p class="small muted" style="margin:.5rem 0 0">보낸 카드는 고칠 수 없어요.</p></section>`;
+    if (n) h+=`<section class="card"><h2>📤 내가 보낸 사람 (${n})</h2><div class="chips">${S.sent.slice().sort((a,b)=>(a.to>b.to?1:-1)).map(x=>`<span class="tg">${esc(x.to.startsWith('t_')?tName(x.to)+'':nameOf(x.to))}</span>`).join(' ')}</div><p class="small muted" style="margin:.5rem 0 0">보낸 카드는 고칠 수 없어요.</p></section>`;
   }
   /* 우편함 */
   if (!revealed()) h+=`<section class="card"><div class="mbox"><div class="ic">📮</div><div><h2 style="margin:0">나에게 온 카드 <span style="color:var(--red)">${S.box}장</span></h2>
@@ -366,13 +377,13 @@ function vWrite(){
   if (S.step==='tpl') return h+`<p class="small muted">① 마음에 드는 편지지를 골라요.</p><div class="tpls">${TPLS.map(t=>`<button data-tpl="${t.id}" aria-pressed="${S.tpl===t.id}">${paper(t.id,'')}<span>${esc(t.name)}</span></button>`).join('')}</div></section>`;
   if (S.step==='to') {
     const sentTo=new Set(S.sent.map(x=>x.to)), me=S.me.sid, pc=S.pickCls||clsOf(me)||'3-1', isT=pc==='t';
-    const L = isT ? Object.keys(S.R.t||{}).sort((a,b)=>a.localeCompare(b,'ko')) : Object.keys(S.R.s||{}).filter(x=>clsOf(x)===pc&&x!==me&&(isTest(me)||!isTest(x))).sort((a,b)=>numOf(a)-numOf(b));
+    const L = isT ? Object.keys(S.R.t||{}).sort((a,b)=>{const T=(S.R.ttl||{}),o=x=>x==='교장'?0:x==='교감'?1:2;return o(T[a])-o(T[b])||a.localeCompare(b,'ko')}) : Object.keys(S.R.s||{}).filter(x=>clsOf(x)===pc&&x!==me&&(isTest(me)||!isTest(x))).sort((a,b)=>numOf(a)-numOf(b));
     const inner=`<div class="pick"><h3>② 누구에게 보낼까요?</h3><div class="seg" role="group" style="justify-content:center">${CLASSES.map(c=>`<button data-tc="${c}" aria-pressed="${pc===c}">${c.slice(2)}반</button>`).join('')}<button data-tc="t" aria-pressed="${isT}">선생님</button></div>
-      <div class="names">${L.map(sid=>{const s=sentTo.has(sid);return `<button data-to="${esc(sid)}" class="${s?'sent':''}" ${s?'aria-disabled="true"':''}>${isT?'':`<small>${numOf(sid)}번</small>`}${esc(nameOf(sid))}</button>`}).join('')||'<p class="muted c">고를 사람이 없어요</p>'}</div></div>`;
+      <div class="names">${L.map(sid=>{const s=sentTo.has(sid);return `<button data-to="${esc(sid)}" class="${s?'sent':''}" ${s?'aria-disabled="true"':''}>${isT?(((S.R||{}).ttl||{})[sid]?`<small>${esc(S.R.ttl[sid])}</small>`:''):`<small>${numOf(sid)}번</small>`}${esc(nameOf(sid))}</button>`}).join('')||'<p class="muted c">고를 사람이 없어요</p>'}</div></div>`;
     return h+`<p class="small muted">② 편지지 안에서 받을 사람을 눌러요. ✓는 이미 보낸 사람이에요.</p>${paper(S.tpl,inner)}<div class="row" style="margin-top:.7rem"><button class="btn line" data-go="tpl">← 편지지 바꾸기</button></div></section>`;
   }
   const n=chars(S.msg), bad=badWord(S.msg), over=n>MAX(), short=n<5, isT=S.to.startsWith('t_');
-  const inner=`<div class="to">To. ${esc(isT?nameOf(S.to)+' 선생님':nameOf(S.to))}${isT?'께':'에게'}</div><textarea class="ta lines" id="msgTa" maxlength="${MAX()+50}" placeholder="여기에 마음을 담아 써 주세요 (최대 ${MAX()}자)">${esc(S.msg)}</textarea><div class="fr">From. 🎅 비밀 산타</div>`;
+  const inner=`<div class="to">To. ${esc(isT?tName(S.to)+'':nameOf(S.to))}${isT?'께':'에게'}</div><textarea class="ta lines" id="msgTa" maxlength="${MAX()+50}" placeholder="여기에 마음을 담아 써 주세요 (최대 ${MAX()}자)">${esc(S.msg)}</textarea><div class="fr">From. 🎅 비밀 산타</div>`;
   return h+`<p class="small muted">③ 편지지에 바로 써요. 받는 사람에게 내 이름은 보이지 않아요.</p>${paper(S.tpl,inner)}
     <div class="row" style="justify-content:space-between;margin:.55rem 0 .3rem"><span class="small muted">이렇게 시작해 봐요 ↓</span><span class="cnt ${over?'over':''}" id="cnt">${n} / ${MAX()}자</span></div>
     <div class="chips">${STARTS[isT?'t':'s'].map((x,i)=>`<button data-st="${i}">${esc(x.trim())}</button>`).join('')}</div>
@@ -385,7 +396,7 @@ function afterWrite(){ const ta=$('#msgTa'); if(!ta)return; ta.addEventListener(
   if(c){c.textContent=`${n} / ${MAX()}자`;c.classList.toggle('over',n>MAX())} if(m){m.hidden=!bad;if(bad)m.innerHTML=`🙅 「${esc(bad)}」 같은 말은 보낼 수 없어요. 친구가 기분 좋을 말로 바꿔 주세요.`}
   if(b)b.disabled=!!bad||n>MAX()||n<5; else if($('[data-send]')){const p=ta.selectionStart;render();const t2=$('#msgTa');if(t2){t2.focus();t2.setSelectionRange(p,p)}} }); }
 function vDone(){ const n=S.sent.length, m=MIN(), last=S.sent[S.sent.length-1];
-  return `<section class="card c"><p style="font-size:3rem;margin:.2rem 0">💌</p><h2>${esc(last?(last.to.startsWith('t_')?nameOf(last.to)+' 선생님께':nameOf(last.to)+'에게'):'')} 카드를 보냈어요!</h2>
+  return `<section class="card c"><p style="font-size:3rem;margin:.2rem 0">💌</p><h2>${esc(last?(last.to.startsWith('t_')?tName(last.to)+'께':nameOf(last.to)+'에게'):'')} 카드를 보냈어요!</h2>
     <div class="prog">${Array.from({length:m},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div><p style="font-weight:700">${n>=m?`🎉 미션 완료! (${n}장)`:`${n} / ${m}장 — ${m-n}장 더 보내 볼까요?`}</p>
     <div class="row c" style="margin-top:.6rem"><button class="btn line" data-go="home">처음 화면</button><button class="btn red" data-go="tpl">💌 다음 카드 쓰기</button></div></section>`; }
 
@@ -393,7 +404,7 @@ function vDone(){ const n=S.sent.length, m=MIN(), last=S.sent[S.sent.length-1];
 function vRead(){ const L=S.inbox||[], i=Math.max(0,Math.min(L.length-1,S.open)), x=L[i]; if(!x) { S.step='home'; return vHome(); }
   S.read[x.id]=1; ls.set('xm.read',JSON.stringify(S.read));
   const n=chars(x.msg), fs=n<70?6.2:n<140?5.4:n<220?4.8:4.3, isT=S.me.sid.startsWith('t_');
-  const inner=`<div class="to">To. ${esc(isT?nameOf(S.me.sid)+' 선생님께':nameOf(S.me.sid)+'에게')}</div><div class="msg ta lines" style="--lh:${(fs*1.55).toFixed(2)}cqw;font-size:${fs}cqw">${esc(x.msg)}</div><div class="fr">From. 🎅 비밀 산타</div>`;
+  const inner=`<div class="to">To. ${esc(isT?tName(S.me.sid)+'께':nameOf(S.me.sid)+'에게')}</div><div class="msg ta lines" style="--lh:${(fs*1.55).toFixed(2)}cqw;font-size:${fs}cqw">${esc(x.msg)}</div><div class="fr">From. 🎅 비밀 산타</div>`;
   return `<section class="card"><div class="nav3"><button class="btn sm line" data-go="home">← 우편함</button><b>${i+1} / ${L.length}</b><span class="row"><button class="btn sm" data-open="${i-1}" ${i<=0?'disabled':''} aria-label="앞 카드">◀</button><button class="btn sm" data-open="${i+1}" ${i>=L.length-1?'disabled':''} aria-label="다음 카드">▶</button></span></div></section>
     <div id="readPaper">${paper(x.tpl,inner)}</div>
     <div class="row c noprint"><button class="btn green" data-save="1">📷 그림으로 저장</button></div>`; }
@@ -407,7 +418,7 @@ const fromKst = s => s?new Date(s+':00+09:00').getTime():0;
 function vAdmin(){
   if (!api.admin) return `<section class="card"><h2>🔐 관리자 화면</h2><p>관리자 구글 계정(${esc((window.JR_ADMINS||[]).join(', '))})으로 로그인해요.</p>${api.email?`<p class="er">${esc(api.email)} 계정은 관리자가 아니에요.</p>`:''}<button class="btn green" data-login="1">구글로 로그인</button></section>`;
   const A=S.A; if(!A) return `<section class="card"><p class="muted">불러오는 중…</p></section>`; if(A.err) return `<section class="card"><p class="er">${esc(A.err)}</p><button class="btn" data-areload="1">다시</button></section>`;
-  const T=[['set','⚙ 설정'],['stat','📊 현황'],['cards','💌 카드 보기'],['me','🙋 등록']];
+  const T=[['set','⚙ 설정'],['pin','🎫 카드 번호 쪽지'],['stat','📊 현황'],['cards','💌 카드 보기'],['me','🙋 등록']];
   let h=`<section class="card noprint"><div class="row" style="justify-content:space-between"><div class="seg">${T.map(([k,n])=>`<button data-at="${k}" aria-pressed="${S.aTab===k}">${n}</button>`).join('')}</div><span class="row"><button class="btn sm" data-areload="1">새로 고침</button><button class="btn sm line" data-logout="1">로그아웃</button></span></div></section>`;
   if (S.aTab==='set') { const c=S.cfg||{};
     h+=`<section class="card"><h2>⚙ 설정</h2><div class="grid2"><label class="f">제목<input id="cT" value="${esc(c.title||'')}"></label><label class="f">쓰기 시작<input type="datetime-local" id="cF" value="${kst(c.from)}"></label><label class="f">쓰기 마감<input type="datetime-local" id="cTo" value="${kst(c.to)}"></label>
@@ -416,10 +427,24 @@ function vAdmin(){
       <p class="warn" style="margin-top:.8rem">🧪 시험: 학생 링크 주소 끝의 card.html 뒤에 <b>?test</b>를 붙여(card.html?test#k=…) 두 브라우저(예: 휴대폰과 컴퓨터)에서 열어 '시험용' 3-1 시험학생가 · 3-2 시험학생나로 등록하고 서로 보내 봐요. 공개 시각을 지금보다 앞으로 당기면 받은 카드도 열려요(시험 뒤 12/25 0시로 되돌리기).
         <br><button class="btn sm" data-wipetest="1" style="margin-top:.4rem">🧹 시험 자료 모두 지우기</button></p></section>`; }
   if (S.aTab==='stat') h+=vStat();
+  if (S.aTab==='pin') h+=vPins();
+  if (S.aTab==='tview') h+=vTview();
   if (S.aTab==='cards') h+=vCards();
   if (S.aTab==='me') h+=vMeList();
   return h;
 }
+/* 학생별 카드 번호 쪽지 — 반마다 A4 한 장, 잘라서 나눠 줘요 */
+function vPins(){ const C=S.codes; if(!C){ api.adm.codes().then(x=>{S.codes=x;render()}).catch(e=>{S.codes={};toast('카드 번호를 읽지 못했어요: '+(e.message||e))}); return `<section class="card"><p class="muted">불러오는 중…</p></section>`; }
+  const R=S.R||{s:{}}, pc=S.pinCls||'3-1', L=Object.keys(R.s).filter(x=>clsOf(x)===pc&&!isTest(x)).sort((a,b)=>numOf(a)-numOf(b)), tests=Object.keys(R.s).filter(isTest);
+  if(!Object.keys(C).length) return `<section class="card"><h2>🎫 카드 번호 쪽지</h2><p class="er">아직 카드 번호가 없어요. 학생용 알리미 Apps Script에서 <b>xmasSetup</b>을 한 번 더 실행해 주세요.</p></section>`;
+  return `<section class="card noprint"><h2>🎫 카드 번호 쪽지</h2><p class="small muted">반을 고르고 [인쇄]를 누르면 A4 한 장에 그 반 쪽지가 나와요. 잘라서 학생에게 나눠 주세요. 학생은 처음 등록할 때 한 번만 넣고, 그 기기에서는 다시 넣지 않아요.</p>
+    <div class="row"><div class="seg">${CLASSES.map(c=>`<button data-pinc="${c}" aria-pressed="${pc===c}">${c}반</button>`).join('')}</div><button class="btn green" data-print="1">🖨 인쇄</button></div>
+    ${tests.length?`<p class="small muted" style="margin:.6rem 0 0">🧪 시험용: ${tests.map(x=>`${esc(nameOf(x))} <b>${esc(C[x]||'')}</b>`).join(' · ')}</p>`:''}</section>
+    <section class="pins">${L.map(x=>`<div class="pin"><div class="ph">🎄 크리스마스 카드</div><div class="pn">3학년 ${clsOf(x).slice(2)}반 ${numOf(x)}번 <b>${esc(nameOf(x))}</b></div><div class="pc">카드 번호 <b>${esc(C[x]||'——')}</b></div><div class="pt">알리미 [행사·체험] → 🎄 단추 → 내 이름 → 이 번호 넣기 · 친구에게 보여 주지 마세요</div></div>`).join('')}</section>`; }
+/* 선생님께 온 카드 보기·인쇄 (교장·교감 선생님 등 직접 열기 어려운 분께 출력해 드릴 때) */
+function vTview(){ const A=S.A, sid=S.tv, L=(A.from||[]).filter(f=>f.to===sid&&!f.hid).map(f=>({...(A.cards[f.id]||{}),id:f.id})).filter(x=>x.msg).sort((a,b)=>(a.at||0)-(b.at||0));
+  return `<section class="card noprint"><div class="row" style="justify-content:space-between"><h2 style="margin:0">💌 ${esc(tName(sid))}께 온 카드 ${L.length}장</h2><span class="row"><button class="btn sm" data-at="stat">← 현황</button><button class="btn sm green" data-print="1">🖨 인쇄</button></span></div><p class="small muted">보낸 학생 이름은 나오지 않아요. 한 쪽에 두 장씩 인쇄돼요.</p></section>
+   <section class="tprint">${L.map(x=>{const n=chars(x.msg),fs=n<70?6.2:n<140?5.4:n<220?4.8:4.3;return `<div class="tp">${paper(x.tpl,`<div class="to">To. ${esc(tName(sid))}께</div><div class="msg ta lines" style="--lh:${(fs*1.55).toFixed(2)}cqw;font-size:${fs}cqw">${esc(x.msg)}</div><div class="fr">From. 🎅 비밀 산타</div>`)}</div>`}).join('')||'<p class="muted">아직 없어요.</p>'}</section>`; }
 function vStat(){ const A=S.A, R=S.R||{s:{},t:{}}, sentBy={}, recv=A.box||{};
   (A.from||[]).filter(f=>!f.hid).forEach(f=>sentBy[f.from]=(sentBy[f.from]||0)+1);
   const reg=new Set((A.me||[]).map(m=>m.sid)), m=MIN();
@@ -428,8 +453,8 @@ function vStat(){ const A=S.A, R=S.R||{s:{},t:{}}, sentBy={}, recv=A.box||{};
   let h=`<section class="card"><h2>📊 현황</h2><div class="kpi"><div><b>${tot}</b>보낸 카드</div><div><b>${reg.size}</b>등록한 사람</div><div><b>${done}/${stu.length}</b>${m}장 이상 보낸 학생</div><div><b>${zero.length}</b>한 장도 못 받은 학생</div></div>
     ${zero.length?`<p class="warn" style="margin-top:.7rem">📭 아직 한 장도 못 받은 학생: ${zero.map(x=>`${clsOf(x)} ${numOf(x)}번 ${esc(nameOf(x))}`).join(', ')}</p>`:''}</section>`;
   CLASSES.forEach(c=>{const L=stu.filter(x=>clsOf(x)===c);h+=`<section class="card"><h2>${c}반</h2><div class="tw"><table><tr><th>번호</th><th>이름</th><th>등록</th><th>보낸 장수</th><th>받은 장수</th></tr>${L.map(x=>`<tr><td>${numOf(x)}</td><td>${esc(nameOf(x))}</td><td>${reg.has(x)?'✓':''}</td><td style="${(sentBy[x]||0)<m?'color:var(--red);font-weight:700':''}">${sentBy[x]||0}</td><td>${recv[x]||0}</td></tr>`).join('')}</table></div></section>`});
-  const tL=Object.keys(R.t||{}).filter(x=>recv[x]);
-  if (tL.length) h+=`<section class="card"><h2>선생님께 온 카드</h2><p>${tL.map(x=>`${esc(nameOf(x))} ${recv[x]}장`).join(' · ')}</p></section>`;
+  const tL=Object.keys(R.t||{}).filter(x=>recv[x]).sort((a,b)=>(recv[b]||0)-(recv[a]||0));
+  if (tL.length) h+=`<section class="card"><h2>선생님께 온 카드</h2><p class="small muted">누르면 카드를 보고 인쇄할 수 있어요(보낸 학생은 안 나와요). 교장·교감 선생님처럼 직접 열기 어려운 분께 출력해 드릴 때 써요.</p><div class="chips">${tL.map(x=>`<button data-tv="${esc(x)}">${esc(tName(x))} ${recv[x]}장${reg.has(x)?' · 등록함':''}</button>`).join('')}</div></section>`;
   return h; }
 function vCards(){ const A=S.A, q=S.aQ.trim(); let L=(A.from||[]).map(f=>({...f,msg:f.hid?f.msg:(A.cards[f.id]||{}).msg||''})).sort((a,b)=>(b.at||0)-(a.at||0));
   if (q) L=L.filter(f=>(f.msg+nameOf(f.from)+nameOf(f.to)+f.fname).includes(q));
@@ -452,12 +477,13 @@ document.addEventListener('click', async e => {
   if (d.pc) { if(d.pc==='t'){S.who='t'}else{S.who='s';S.pickCls=d.pc} render(); return; }
   if (d.reg) { S.reg={sid:d.reg}; S.err=''; render(); window.scrollTo(0,0); return; }
   if (d.regno) { S.reg=null; render(); return; }
-  if (d.regok) { const sid=S.reg.sid; S.busy=true; S.err=''; render();
+  if (d.regok) { const sid=S.reg.sid, isTch=sid.startsWith('t_'), pin=isTch?'':(($('#pinIn')||{}).value||'').replace(/\D/g,''); S.pin=pin; S.busy=true; S.err=''; render();
+    if (!isTch && pin.length!==6) { S.busy=false; S.err='카드 번호 6자리를 넣어 주세요.'; render(); return; }
     try { const st=(await api.meGet(sid)).st;
-      if (st==='other') { S.err='이 이름은 이미 다른 기기에서 등록했어요. 내 이름이 맞다면 담임 선생님께 말해 주세요.'; }
-      else { if (st==='none') await api.register(sid, sid.startsWith('t_')?{name:nameOf(sid),h:S.h,tc:S.tk}:{name:nameOf(sid),h:S.h});
+      if (st==='other' && isTch) { S.err='이 이름은 이미 다른 기기에서 등록했어요. 관리자에게 등록 풀기를 부탁해 주세요.'; }
+      else { if (st!=='mine') await api.register(sid, isTch?{name:nameOf(sid),h:S.h,tc:S.tk}:{name:nameOf(sid),h:S.h,ph:await sha('cheongok-xmas-code|'+sid+'|'+pin)});
         S.me={sid,name:nameOf(sid)}; ls.set('xm.me',JSON.stringify(S.me)); S.meSt='mine'; S.reg=null; await refresh(); toast('등록했어요! 🎄'); }
-    } catch(er) { S.err = er&&er.code==='permission-denied'?'등록하지 못했어요. 이미 다른 기기에서 등록했거나 열쇠가 맞지 않아요.':'등록하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'; }
+    } catch(er) { S.err = er&&er.code==='permission-denied'?(sid.startsWith('t_')?'등록하지 못했어요. 이미 다른 기기에서 등록했거나 열쇠가 맞지 않아요.':'카드 번호가 맞지 않아요. 쪽지의 숫자 6자리를 다시 확인해 주세요. (내 이름이 맞는지도 확인!)'):'등록하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'; }
     S.busy=false; render(); return; }
   if (d.retry) { checkMe(); return; }
   if (d.meout) { if(!confirm('다른 사람으로 다시 고를까요? (지금 등록은 이 기기에 그대로 남아요)'))return; S.me=null; ls.set('xm.me',null); S.meSt=''; S.sent=[]; S.box=0; S.inbox=null; render(); return; }
@@ -480,6 +506,8 @@ document.addEventListener('click', async e => {
   if (d.logout) { await api.logout(); location.reload(); return; }
   if (d.areload) { S.A=null; render(); loadAdmin(); return; }
   if (d.at) { S.aTab=d.at; render(); return; }
+  if (d.pinc) { S.pinCls=d.pinc; render(); return; }
+  if (d.tv) { S.tv=d.tv; S.aTab='tview'; render(); window.scrollTo(0,0); return; }
   if (d.print) { window.print(); return; }
   if (d.csave) { const c={title:$('#cT').value.trim(),from:fromKst($('#cF').value),to:fromKst($('#cTo').value),reveal:fromKst($('#cR').value),min:Math.max(1,+$('#cM').value||5),max:Math.min(300,Math.max(50,+$('#cX').value||300))};
     if(!(c.from&&c.to&&c.reveal)||c.from>=c.to){toast('시각을 확인해 주세요.');return} try{await api.adm.saveCfg(c);toast('저장했어요.')}catch(er){toast('저장하지 못했어요: '+(er.message||er))} return; }
