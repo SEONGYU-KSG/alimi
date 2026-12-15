@@ -107,13 +107,17 @@ input,select{font:inherit;font-size:1rem;padding:.55rem .65rem;border:1.5px soli
 label.f{display:flex;flex-direction:column;gap:.2rem;font-weight:700;font-size:.9rem}
 .grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.6rem}
 .kpi{display:flex;gap:.6rem;flex-wrap:wrap}.kpi div{flex:1;min-width:6rem;background:var(--surface2);border-radius:.8rem;padding:.6rem .7rem}.kpi b{display:block;font-size:1.4rem}
-/* 쪽지·선생님 카드 인쇄 */
-.pins{display:grid;grid-template-columns:repeat(3,1fr);gap:0;background:#fff;border:1px dashed #999}
-.pin{border:1px dashed #999;padding:.55rem .6rem;display:flex;flex-direction:column;gap:.15rem;min-height:4.2rem;break-inside:avoid}
-.pin .ph{font-size:.72rem;color:#b3202e;font-weight:800}.pin .pn{font-size:.9rem}.pin .pc{font-size:1rem}.pin .pc b{font-size:1.35rem;letter-spacing:.18em;font-family:ui-monospace,Menlo,monospace}.pin .pt{font-size:.62rem;color:#666;line-height:1.3}
+/* 쪽지·선생님 카드 인쇄 — A4 한 장 4칸 × 6줄, 점선 자르는 선 */
+.pinsheet{background:#fff;margin:0 auto 1rem;width:100%;max-width:194mm}
+.pins{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:44mm;border-top:1px dashed #888;border-left:1px dashed #888}
+.pin{border-right:1px dashed #888;border-bottom:1px dashed #888;padding:3mm 3mm 2.5mm;display:flex;flex-direction:column;justify-content:space-between;text-align:center;position:relative;overflow:hidden}
+.pin .ph{font-size:8.5pt;color:#b3202e;font-weight:800}.pin .ph span{color:#555;font-weight:700}
+.pin .pn{font-size:12pt}
+.pin .pc small{display:block;font-size:8pt;color:#555}.pin .pc b{font-size:20pt;letter-spacing:.12em;font-family:ui-monospace,Menlo,Consolas,monospace}
+.pin .pt{font-size:6.8pt;color:#555;line-height:1.35}
 .tprint{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}.tp{break-inside:avoid}
 @media print{#snow,.noprint,.cgfs,.hd{display:none!important}body{background:#fff}#view{max-width:none;padding:0}.adm #view{max-width:none}
-  .pins{grid-template-columns:repeat(3,1fr)}.pin{min-height:33mm}@page{size:A4;margin:8mm}
+  @page{size:A4 portrait;margin:8mm}.pinsheet{max-width:none;width:194mm;margin:0;break-after:page;page-break-after:always}.pinsheet:last-of-type{break-after:auto;page-break-after:auto}.pins{grid-auto-rows:46.5mm}
   .tprint{gap:6mm}.paper{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
@@ -435,12 +439,17 @@ function vAdmin(){
 }
 /* 학생별 카드 번호 쪽지 — 반마다 A4 한 장, 잘라서 나눠 줘요 */
 function vPins(){ const C=S.codes; if(!C){ api.adm.codes().then(x=>{S.codes=x;render()}).catch(e=>{S.codes={};toast('카드 번호를 읽지 못했어요: '+(e.message||e))}); return `<section class="card"><p class="muted">불러오는 중…</p></section>`; }
-  const R=S.R||{s:{}}, pc=S.pinCls||'3-1', L=Object.keys(R.s).filter(x=>clsOf(x)===pc&&!isTest(x)).sort((a,b)=>numOf(a)-numOf(b)), tests=Object.keys(R.s).filter(isTest);
+  const R=S.R||{s:{}}, pc=S.pinCls||'3-1', tests=Object.keys(R.s).filter(isTest);
   if(!Object.keys(C).length) return `<section class="card"><h2>🎫 카드 번호 쪽지</h2><p class="er">아직 카드 번호가 없어요. 학생용 알리미 Apps Script에서 <b>xmasSetup</b>을 한 번 더 실행해 주세요.</p></section>`;
-  return `<section class="card noprint"><h2>🎫 카드 번호 쪽지</h2><p class="small muted">반을 고르고 [인쇄]를 누르면 A4 한 장에 그 반 쪽지가 나와요. 잘라서 학생에게 나눠 주세요. 학생은 처음 등록할 때 한 번만 넣고, 그 기기에서는 다시 넣지 않아요.</p>
-    <div class="row"><div class="seg">${CLASSES.map(c=>`<button data-pinc="${c}" aria-pressed="${pc===c}">${c}반</button>`).join('')}</div><button class="btn green" data-print="1">🖨 인쇄</button></div>
+  const cls = pc==='all' ? CLASSES : [pc];
+  const sheet = c => { const L=Object.keys(R.s).filter(x=>clsOf(x)===c&&!isTest(x)).sort((a,b)=>numOf(a)-numOf(b)); const cells=[];
+    for(let i=0;i<Math.max(24,Math.ceil(L.length/4)*4);i++){ const x=L[i];
+      cells.push(x?`<div class="pin"><div class="ph">🎄 크리스마스 카드 <span>${c.replace('-','학년 ')}반</span></div><div class="pn"><b>${numOf(x)}번 ${esc(nameOf(x))}</b></div><div class="pc"><small>카드 번호</small><b>${esc(C[x]||'——')}</b></div><div class="pt">알리미 [행사·체험] → 🎄 → 내 이름 → 번호 넣기<br>처음 한 번만 · 친구에게 보여 주지 마세요</div></div>`:'<div class="pin empty"></div>'); }
+    return `<section class="pinsheet"><div class="pins">${cells.join('')}</div></section>`; };
+  return `<section class="card noprint"><h2>🎫 카드 번호 쪽지</h2><p class="small muted">반마다 A4 한 장에 <b>4칸 × 6줄 = 24명</b>이 나와요. 점선을 따라 자르면 한 사람씩 쪽지가 돼요. [모든 반]을 고르면 6장을 한꺼번에 인쇄해요. 인쇄 창에서 <b>배율 100%·여백 기본</b>으로 해 주세요.</p>
+    <div class="row"><div class="seg">${CLASSES.map(c=>`<button data-pinc="${c}" aria-pressed="${pc===c}">${c}반</button>`).join('')}<button data-pinc="all" aria-pressed="${pc==='all'}">모든 반</button></div><button class="btn green" data-print="1">🖨 인쇄</button></div>
     ${tests.length?`<p class="small muted" style="margin:.6rem 0 0">🧪 시험용: ${tests.map(x=>`${esc(nameOf(x))} <b>${esc(C[x]||'')}</b>`).join(' · ')}</p>`:''}</section>
-    <section class="pins">${L.map(x=>`<div class="pin"><div class="ph">🎄 크리스마스 카드</div><div class="pn">3학년 ${clsOf(x).slice(2)}반 ${numOf(x)}번 <b>${esc(nameOf(x))}</b></div><div class="pc">카드 번호 <b>${esc(C[x]||'——')}</b></div><div class="pt">알리미 [행사·체험] → 🎄 단추 → 내 이름 → 이 번호 넣기 · 친구에게 보여 주지 마세요</div></div>`).join('')}</section>`; }
+    ${cls.map(sheet).join('')}`; }
 /* 선생님께 온 카드 보기·인쇄 (교장·교감 선생님 등 직접 열기 어려운 분께 출력해 드릴 때) */
 function vTview(){ const A=S.A, sid=S.tv, L=(A.from||[]).filter(f=>f.to===sid&&!f.hid).map(f=>({...(A.cards[f.id]||{}),id:f.id})).filter(x=>x.msg).sort((a,b)=>(a.at||0)-(b.at||0));
   return `<section class="card noprint"><div class="row" style="justify-content:space-between"><h2 style="margin:0">💌 ${esc(tName(sid))}께 온 카드 ${L.length}장</h2><span class="row"><button class="btn sm" data-at="stat">← 현황</button><button class="btn sm green" data-print="1">🖨 인쇄</button></span></div><p class="small muted">보낸 학생 이름은 나오지 않아요. 한 쪽에 두 장씩 인쇄돼요.</p></section>
