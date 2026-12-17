@@ -97,6 +97,7 @@ body{background:var(--bg) radial-gradient(circle at 10% 0%,#fff6 0,#fff0 40%);co
 .env button::before{content:"";position:absolute;inset:0;background:linear-gradient(155deg,transparent 49%,var(--line) 50%,transparent 51%),linear-gradient(25deg,transparent 49%,var(--line) 50%,transparent 51%);border-radius:.8rem;opacity:.7}
 .env button.read{opacity:.65}
 .env button small{position:absolute;bottom:.3rem;font-size:.75rem;font-weight:700;color:var(--muted)}
+.env button small.fn{top:.35rem;bottom:auto;left:.3rem;right:.3rem;text-align:center;font-size:.72rem;color:#3a2a1a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nav3{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
 /* 관리자 */
 table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{border:1px solid var(--line);padding:.35rem .45rem;text-align:left;vertical-align:top}th{background:var(--surface2);position:sticky;top:0}
@@ -129,7 +130,7 @@ label.f{display:flex;flex-direction:column;gap:.2rem;font-weight:700;font-size:.
 /* ===================================================================
  * 천곡중 3학년 크리스마스 카드 (2026-12-14) — 파이어베이스 cheongok-alimi
  * - 학생: 학생용 알리미 [행사·체험]의 단추로 들어와요(주소 끝 #k=열쇠). 열쇠가 있어야 명단을 읽을 수 있어요.
- * - 받은 친구에게는 보낸 사람이 보이지 않아요. 12월 25일 0시(설정)에 받은 본인만 열어요.
+ * - 12월 25일 0시(설정) 전에는 받은 카드 수만 보이고, 그 뒤에 받은 본인만 카드와 보낸 사람을 봐요(2026-12-17).
  * - 관리자: card.html?admin (구글 로그인) — 설정·현황·카드 보기·숨기기·등록 풀기
  * - 미리보기: card.html?mock (이 브라우저 안 가짜 저장소, &u=2 로 다른 학생, &reveal 로 공개 뒤 화면)
  * 이 파일에는 학생 이름·열쇠가 없어요(공개 저장소).
@@ -214,7 +215,9 @@ async function fbApi(){
     b.set(doc(db,'xmasBox',to), {n:increment(1)}, {merge:true});
     await b.commit(); return id;
   };
-  o.inbox = async sid => { const q=await getDocs(collection(db,'xmasIn',sid,'xc')); return q.docs.map(d=>({id:d.id,...d.data(),at:d.data().at&&d.data().at.toMillis?d.data().at.toMillis():0})); };
+  o.inbox = async sid => { const q=await getDocs(collection(db,'xmasIn',sid,'xc')); const L=q.docs.map(d=>({id:d.id,...d.data(),at:d.data().at&&d.data().at.toMillis?d.data().at.toMillis():0}));
+    /* 2026-12-17: 공개 뒤에는 보낸 사람도 보여요(규칙이 받은 본인에게만 허락) */
+    await Promise.all(L.map(async x=>{ try{ const f=await getDoc(doc(db,'xmasFrom',x.id)); if(f.exists()){ x.from=f.data().from; x.fname=f.data().fname; } }catch(e){} })); return L; };
   /* 관리자 */
   const ms = v => v&&v.toMillis?v.toMillis():(+v||0);
   o.adm = {
@@ -252,7 +255,7 @@ function mockApi(){
   o.boxN=async sid=>D.box[sid]||0;
   o.send=async({from,fname,to,tpl,msg})=>{await new Promise(r=>setTimeout(r,250));const n=Date.now();if(!(n>=D.cfg.from&&n<=D.cfg.to))deny();if((D.me[from]||{}).uid!==uid)deny();const k=from+'__'+to;if(D.sent[k])deny();if(chars(msg)>D.cfg.max||chars(msg)<5)deny();
     const id='m'+n.toString(36);(D.inn[to]=D.inn[to]||{})[id]={tpl,msg,at:n};D.from[id]={from,fname,to,uid,at:n,tpl};D.sent[k]={uid,id,from,to,at:n};D.box[to]=(D.box[to]||0)+1;W(D);return id};
-  o.inbox=async sid=>{if(Date.now()<D.cfg.reveal||(D.me[sid]||{}).uid!==uid)deny();return Object.entries(D.inn[sid]||{}).map(([id,v])=>({id,...v}))};
+  o.inbox=async sid=>{if(Date.now()<D.cfg.reveal||(D.me[sid]||{}).uid!==uid)deny();return Object.entries(D.inn[sid]||{}).map(([id,v])=>({id,...v,from:(D.from[id]||{}).from,fname:(D.from[id]||{}).fname}))};
   o.login=async()=>{};o.logout=async()=>{};
   o.adm={all:async()=>{const cards={};Object.values(D.inn).forEach(m=>Object.entries(m).forEach(([id,v])=>cards[id]=v));return{cards,from:Object.entries(D.from).map(([id,v])=>({id,...v})),me:Object.entries(D.me).map(([sid,v])=>({sid,...v})),box:D.box,roster:D.roster}},
     saveCfg:async c=>{Object.assign(D.cfg,c);W(D)},hide:async(f,msg)=>{delete (D.inn[f.to]||{})[f.id];D.from[f.id].hid=true;D.from[f.id].msg=msg;D.box[f.to]--;W(D)},
@@ -275,6 +278,8 @@ const nameOf = sid => !S.R ? '' : sid.startsWith('t_') ? (S.R.t||{})[sid]||sid.s
 const tName = sid => { const t=((S.R||{}).ttl||{})[sid]; return nameOf(sid)+(t?' '+t:'')+' 선생님'; };
 const label = sid => sid.startsWith('t_') ? tName(sid) : `${clsOf(sid).replace('3-','3학년 ')}반 ${nameOf(sid)}`;
 const phase = () => { const c=S.cfg; if(!c) return 'none'; const n=now(); return n<c.from?'soon':n<=c.to?'open':'closed'; };
+/* 보낸 사람 이름: '3학년 2반 홍길동' */
+const fromName = x => { if(!x||!x.fname) return '🎅 산타'; const m=String(x.from||'').match(/^(\d)-(\d)_/); return (m?`${m[1]}학년 ${m[2]}반 `:'')+x.fname; };
 const revealed = () => !!(S.cfg && S.cfg.reveal && now() >= S.cfg.reveal);
 const MIN = () => +(S.cfg&&S.cfg.min)||5, MAX = () => +(S.cfg&&S.cfg.max)||300;
 const md = ms => { const d=new Date(ms+9*3600e3); return `${d.getUTCMonth()+1}월 ${d.getUTCDate()}일 ${d.toISOString().slice(11,16)}` };
@@ -311,7 +316,7 @@ setInterval(()=>{ if(!typing() && !ADMIN && (S.step==='home') && document.visibi
  * 화면
  * =================================================================== */
 function head(){ const t=(S.cfg&&S.cfg.title)||'천곡중 3학년 크리스마스 카드';
-  return `<header class="hd"><div class="lg" aria-hidden="true">🎄</div><div><b>${esc(t)}</b><small>받은 친구에게는 보낸 사람이 보이지 않아요 · 12월 25일에 열려요</small></div><div data-fs-slot style="align-self:flex-start"></div></header>`; }
+  return `<header class="hd"><div class="lg" aria-hidden="true">🎄</div><div><b>${esc(t)}</b><small>12월 25일에 카드와 보낸 사람이 함께 열려요</small></div><div data-fs-slot style="align-self:flex-start"></div></header>`; }
 function render(){
   const v=$('#view'); let h=head();
   if (ADMIN) { v.innerHTML = h + vAdmin(); return; }
@@ -359,18 +364,18 @@ function vHome(){
       <div class="prog" aria-label="${n}/${m}">${Array.from({length:m},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>
       <p style="margin:.2rem 0 .8rem;font-weight:700">${n>=m?`🎉 미션 완료! (${n}장) 더 보내도 좋아요.`:`지금 <b style="color:var(--red)">${n}장</b> / ${m}장 — ${m-n}장 남았어요`}</p>
       <button class="btn red big" data-go="tpl">💌 카드 쓰기</button>
-      <p class="small muted" style="margin:.7rem 0 0">💡 받는 친구에게 내 이름은 보이지 않아요. 하지만 나쁜 말을 쓰면 선생님이 확인해요. 좋은 말만 써 주세요.</p></section>`;
+      <p class="small muted" style="margin:.7rem 0 0">💡 12월 25일에 받는 사람에게 내 이름이 함께 보여요. 나쁜 말을 쓰면 선생님이 확인해요. 좋은 말만 써 주세요.</p></section>`;
     else h+=`<section class="card"><h2>✉️ 카드 쓰기는 끝났어요</h2><p class="muted">보낸 카드 <b>${n}장</b> — 고마워요!</p></section>`;
     if (n) h+=`<section class="card"><h2>📤 내가 보낸 사람 (${n})</h2><div class="chips">${S.sent.slice().sort((a,b)=>(a.to>b.to?1:-1)).map(x=>`<span class="tg">${esc(x.to.startsWith('t_')?tName(x.to)+'':nameOf(x.to))}</span>`).join(' ')}</div><p class="small muted" style="margin:.5rem 0 0">보낸 카드는 고칠 수 없어요.</p></section>`;
   }
   /* 우편함 */
   if (!revealed()) h+=`<section class="card"><div class="mbox"><div class="ic">📮</div><div><h2 style="margin:0">나에게 온 카드 <span style="color:var(--red)">${S.box}장</span></h2>
-      <p class="small muted" style="margin:.1rem 0">${S.box?'누가 보냈는지는 비밀이에요.':'아직 없어요. 곧 올 거예요!'} 카드는 <b>${c.reveal?md(c.reveal):'12월 25일 0시'}</b>에 열려요.</p>
+      <p class="small muted" style="margin:.1rem 0">${S.box?'누가 보냈는지는 25일까지 비밀이에요.':'아직 없어요. 곧 올 거예요!'} 카드와 보낸 사람은 <b>${c.reveal?md(c.reveal):'12월 25일 0시'}</b>에 열려요.</p>
       ${c.reveal?`<p class="clock" style="margin:.2rem 0 0">🎁 <span data-clock="${c.reveal}">${left(c.reveal-now())}</span> 남았어요</p>`:''}</div></div>
       <div class="row end" style="margin-top:.4rem"><button class="btn sm line" data-reload="1">새로 고침</button></div></section>`;
   else { const L=S.inbox;
     h+=`<section class="card"><h2>🎁 나에게 온 카드 ${L?L.length:S.box}장</h2>${L==null?`<p class="muted">불러오는 중… <button class="btn sm" data-reload="1">다시</button></p>`:!L.length?`<p class="muted">이번에는 카드가 없어요. 그래도 메리 크리스마스! 🎄</p>`:
-      `<p class="small muted">봉투를 눌러 열어 봐요. 누가 보냈는지는 비밀이에요 🤫</p><div class="env">${L.map((x,i)=>`<button data-open="${i}" class="${S.read[x.id]?'read':''}" aria-label="${i+1}번째 카드">💌<small>${S.read[x.id]?'읽음':'NEW'}</small></button>`).join('')}</div>`}</section>`; }
+      `<p class="small muted">봉투를 눌러 열어 봐요. 봉투에 보낸 사람이 적혀 있어요 🎅</p><div class="env">${L.map((x,i)=>`<button data-open="${i}" class="${S.read[x.id]?'read':''}" aria-label="${i+1}번째 카드 ${esc(fromName(x))}">💌<small class="fn">${esc(fromName(x))}</small><small>${S.read[x.id]?'읽음':'NEW'}</small></button>`).join('')}</div>`}</section>`; }
   return h;
 }
 
@@ -387,8 +392,8 @@ function vWrite(){
     return h+`<p class="small muted">② 편지지 안에서 받을 사람을 눌러요. ✓는 이미 보낸 사람이에요.</p>${paper(S.tpl,inner)}<div class="row" style="margin-top:.7rem"><button class="btn line" data-go="tpl">← 편지지 바꾸기</button></div></section>`;
   }
   const n=chars(S.msg), bad=badWord(S.msg), over=n>MAX(), short=n<5, isT=S.to.startsWith('t_');
-  const inner=`<div class="to">To. ${esc(isT?tName(S.to)+'':nameOf(S.to))}${isT?'께':'에게'}</div><textarea class="ta lines" id="msgTa" maxlength="${MAX()+50}" placeholder="여기에 마음을 담아 써 주세요 (최대 ${MAX()}자)">${esc(S.msg)}</textarea><div class="fr">From. 🎅 비밀 산타</div>`;
-  return h+`<p class="small muted">③ 편지지에 바로 써요. 받는 사람에게 내 이름은 보이지 않아요.</p>${paper(S.tpl,inner)}
+  const inner=`<div class="to">To. ${esc(isT?tName(S.to)+'':nameOf(S.to))}${isT?'께':'에게'}</div><textarea class="ta lines" id="msgTa" maxlength="${MAX()+50}" placeholder="여기에 마음을 담아 써 주세요 (최대 ${MAX()}자)">${esc(S.msg)}</textarea><div class="fr">From. ${esc(fromName({from:S.me.sid,fname:S.me.name}))}</div>`;
+  return h+`<p class="small muted">③ 편지지에 바로 써요. 받는 사람은 25일에 카드와 내 이름을 함께 봐요.</p>${paper(S.tpl,inner)}
     <div class="row" style="justify-content:space-between;margin:.55rem 0 .3rem"><span class="small muted">이렇게 시작해 봐요 ↓</span><span class="cnt ${over?'over':''}" id="cnt">${n} / ${MAX()}자</span></div>
     <div class="chips">${STARTS[isT?'t':'s'].map((x,i)=>`<button data-st="${i}">${esc(x.trim())}</button>`).join('')}</div>
     <p class="er" id="badMsg" ${bad?'':'hidden'}>🙅 「${esc(bad)}」 같은 말은 보낼 수 없어요. 친구가 기분 좋을 말로 바꿔 주세요.</p>
@@ -408,7 +413,7 @@ function vDone(){ const n=S.sent.length, m=MIN(), last=S.sent[S.sent.length-1];
 function vRead(){ const L=S.inbox||[], i=Math.max(0,Math.min(L.length-1,S.open)), x=L[i]; if(!x) { S.step='home'; return vHome(); }
   S.read[x.id]=1; ls.set('xm.read',JSON.stringify(S.read));
   const n=chars(x.msg), fs=n<70?6.2:n<140?5.4:n<220?4.8:4.3, isT=S.me.sid.startsWith('t_');
-  const inner=`<div class="to">To. ${esc(isT?tName(S.me.sid)+'께':nameOf(S.me.sid)+'에게')}</div><div class="msg ta lines" style="--lh:${(fs*1.55).toFixed(2)}cqw;font-size:${fs}cqw">${esc(x.msg)}</div><div class="fr">From. 🎅 비밀 산타</div>`;
+  const inner=`<div class="to">To. ${esc(isT?tName(S.me.sid)+'께':nameOf(S.me.sid)+'에게')}</div><div class="msg ta lines" style="--lh:${(fs*1.55).toFixed(2)}cqw;font-size:${fs}cqw">${esc(x.msg)}</div><div class="fr">From. ${esc(fromName(x))}</div>`;
   return `<section class="card"><div class="nav3"><button class="btn sm line" data-go="home">← 우편함</button><b>${i+1} / ${L.length}</b><span class="row"><button class="btn sm" data-open="${i-1}" ${i<=0?'disabled':''} aria-label="앞 카드">◀</button><button class="btn sm" data-open="${i+1}" ${i>=L.length-1?'disabled':''} aria-label="다음 카드">▶</button></span></div></section>
     <div id="readPaper">${paper(x.tpl,inner)}</div>
     <div class="row c noprint"><button class="btn green" data-save="1">📷 그림으로 저장</button></div>`; }
@@ -451,9 +456,9 @@ function vPins(){ const C=S.codes; if(!C){ api.adm.codes().then(x=>{S.codes=x;re
     ${tests.length?`<p class="small muted" style="margin:.6rem 0 0">🧪 시험용: ${tests.map(x=>`${esc(nameOf(x))} <b>${esc(C[x]||'')}</b>`).join(' · ')}</p>`:''}</section>
     ${cls.map(sheet).join('')}`; }
 /* 선생님께 온 카드 보기·인쇄 (교장·교감 선생님 등 직접 열기 어려운 분께 출력해 드릴 때) */
-function vTview(){ const A=S.A, sid=S.tv, L=(A.from||[]).filter(f=>f.to===sid&&!f.hid).map(f=>({...(A.cards[f.id]||{}),id:f.id})).filter(x=>x.msg).sort((a,b)=>(a.at||0)-(b.at||0));
-  return `<section class="card noprint"><div class="row" style="justify-content:space-between"><h2 style="margin:0">💌 ${esc(tName(sid))}께 온 카드 ${L.length}장</h2><span class="row"><button class="btn sm" data-at="stat">← 현황</button><button class="btn sm green" data-print="1">🖨 인쇄</button></span></div><p class="small muted">보낸 학생 이름은 나오지 않아요. 한 쪽에 두 장씩 인쇄돼요.</p></section>
-   <section class="tprint">${L.map(x=>{const n=chars(x.msg),fs=n<70?6.2:n<140?5.4:n<220?4.8:4.3;return `<div class="tp">${paper(x.tpl,`<div class="to">To. ${esc(tName(sid))}께</div><div class="msg ta lines" style="--lh:${(fs*1.55).toFixed(2)}cqw;font-size:${fs}cqw">${esc(x.msg)}</div><div class="fr">From. 🎅 비밀 산타</div>`)}</div>`}).join('')||'<p class="muted">아직 없어요.</p>'}</section>`; }
+function vTview(){ const A=S.A, sid=S.tv, L=(A.from||[]).filter(f=>f.to===sid&&!f.hid).map(f=>({...(A.cards[f.id]||{}),id:f.id,from:f.from,fname:f.fname})).filter(x=>x.msg).sort((a,b)=>(a.at||0)-(b.at||0));
+  return `<section class="card noprint"><div class="row" style="justify-content:space-between"><h2 style="margin:0">💌 ${esc(tName(sid))}께 온 카드 ${L.length}장</h2><span class="row"><button class="btn sm" data-at="stat">← 현황</button><button class="btn sm green" data-print="1">🖨 인쇄</button></span></div><p class="small muted">보낸 학생 이름도 함께 나와요. 한 쪽에 두 장씩 인쇄돼요.</p></section>
+   <section class="tprint">${L.map(x=>{const n=chars(x.msg),fs=n<70?6.2:n<140?5.4:n<220?4.8:4.3;return `<div class="tp">${paper(x.tpl,`<div class="to">To. ${esc(tName(sid))}께</div><div class="msg ta lines" style="--lh:${(fs*1.55).toFixed(2)}cqw;font-size:${fs}cqw">${esc(x.msg)}</div><div class="fr">From. ${esc(fromName(x))}</div>`)}</div>`}).join('')||'<p class="muted">아직 없어요.</p>'}</section>`; }
 function vStat(){ const A=S.A, R=S.R||{s:{},t:{}}, sentBy={}, recv=A.box||{};
   (A.from||[]).filter(f=>!f.hid).forEach(f=>sentBy[f.from]=(sentBy[f.from]||0)+1);
   const reg=new Set((A.me||[]).map(m=>m.sid)), m=MIN();
@@ -463,13 +468,13 @@ function vStat(){ const A=S.A, R=S.R||{s:{},t:{}}, sentBy={}, recv=A.box||{};
     ${zero.length?`<p class="warn" style="margin-top:.7rem">📭 아직 한 장도 못 받은 학생: ${zero.map(x=>`${clsOf(x)} ${numOf(x)}번 ${esc(nameOf(x))}`).join(', ')}</p>`:''}</section>`;
   CLASSES.forEach(c=>{const L=stu.filter(x=>clsOf(x)===c);h+=`<section class="card"><h2>${c}반</h2><div class="tw"><table><tr><th>번호</th><th>이름</th><th>등록</th><th>보낸 장수</th><th>받은 장수</th></tr>${L.map(x=>`<tr><td>${numOf(x)}</td><td>${esc(nameOf(x))}</td><td>${reg.has(x)?'✓':''}</td><td style="${(sentBy[x]||0)<m?'color:var(--red);font-weight:700':''}">${sentBy[x]||0}</td><td>${recv[x]||0}</td></tr>`).join('')}</table></div></section>`});
   const tL=Object.keys(R.t||{}).filter(x=>recv[x]).sort((a,b)=>(recv[b]||0)-(recv[a]||0));
-  if (tL.length) h+=`<section class="card"><h2>선생님께 온 카드</h2><p class="small muted">누르면 카드를 보고 인쇄할 수 있어요(보낸 학생은 안 나와요). 교장·교감 선생님처럼 직접 열기 어려운 분께 출력해 드릴 때 써요.</p><div class="chips">${tL.map(x=>`<button data-tv="${esc(x)}">${esc(tName(x))} ${recv[x]}장${reg.has(x)?' · 등록함':''}</button>`).join('')}</div></section>`;
+  if (tL.length) h+=`<section class="card"><h2>선생님께 온 카드</h2><p class="small muted">누르면 카드를 보고 인쇄할 수 있어요(보낸 학생 이름도 나와요). 교장·교감 선생님처럼 직접 열기 어려운 분께 출력해 드릴 때 써요.</p><div class="chips">${tL.map(x=>`<button data-tv="${esc(x)}">${esc(tName(x))} ${recv[x]}장${reg.has(x)?' · 등록함':''}</button>`).join('')}</div></section>`;
   return h; }
 function vCards(){ const A=S.A, q=S.aQ.trim(); let L=(A.from||[]).map(f=>({...f,msg:f.hid?f.msg:(A.cards[f.id]||{}).msg||''})).sort((a,b)=>(b.at||0)-(a.at||0));
   if (q) L=L.filter(f=>(f.msg+nameOf(f.from)+nameOf(f.to)+f.fname).includes(q));
   const bad=L.filter(f=>badWord(f.msg)).length;
   return `<section class="card"><h2>💌 카드 보기 <span class="tg">${L.length}장</span>${bad?` <span class="tg" style="background:var(--red-soft);color:var(--red)">확인 필요 ${bad}</span>`:''}</h2>
-    <p class="small muted">관리자만 보는 화면이에요(학생에게 보낸 사람은 보이지 않아요). 문제 있는 카드는 [숨기기]를 누르면 받은 학생에게 가지 않아요.</p>
+    <p class="small muted">관리자만 보는 화면이에요(받은 사람은 25일부터 보낸 사람을 봐요). 문제 있는 카드는 [숨기기]를 누르면 받은 학생에게 가지 않아요.</p>
     <div class="row"><input id="aQ" placeholder="이름·낱말 찾기" value="${esc(S.aQ)}" style="flex:1"><button class="btn sm" data-print="1">🖨 인쇄</button></div>
     <div class="tw" style="margin-top:.6rem"><table><tr><th>시각</th><th>보낸 사람</th><th>받는 사람</th><th>내용</th><th></th></tr>${L.map(f=>`<tr class="${f.hid?'hid':badWord(f.msg)?'bad':''}"><td>${kst(f.at).slice(5).replace('T',' ')}</td><td>${esc(label(f.from))}</td><td>${esc(label(f.to))}</td><td class="msg">${esc(f.msg)}</td><td>${f.hid?'숨김':`<button class="btn sm" data-hide="${f.id}">숨기기</button>`}</td></tr>`).join('')}</table></div></section>`; }
 function vMeList(){ const L=(S.A.me||[]).sort((a,b)=>a.sid<b.sid?-1:1);
