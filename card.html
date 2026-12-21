@@ -56,6 +56,11 @@ body{background:var(--bg) radial-gradient(circle at 10% 0%,#fff6 0,#fff0 40%);co
 .clock{font-family:var(--f-cute);font-size:1.25rem;color:var(--red)}
 .chips{display:flex;flex-wrap:wrap;gap:.35rem}.chips button{all:unset;cursor:pointer;font-size:.84rem;padding:.35rem .65rem;border-radius:999px;background:var(--green-soft);color:var(--green);font-weight:700}
 .cnt{font-family:ui-monospace,Menlo,monospace;font-size:.9rem;font-weight:700}.cnt.over{color:var(--red)}
+.mysent{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.2rem,1fr));gap:.8rem}
+.mysent button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:.3rem;align-items:center;font-weight:700;font-size:.82rem;-webkit-tap-highlight-color:transparent}
+.mysent button .paper{transition:transform .15s}.mysent button:hover .paper,.mysent button:focus-visible .paper{transform:translateY(-3px) rotate(-1deg)}
+.paper .mmsg{font-family:var(--f-hand);font-weight:700;color:#3a2a22;padding:1cqw 3cqw;font-size:6.6cqw;line-height:1.45;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
+.paper.mini .to{font-size:6.4cqw}
 .tg{display:inline-block;font-size:.75rem;font-weight:800;padding:.1rem .5rem;border-radius:99px;background:var(--surface2)}
 /* ===== 편지지 ===== */
 .tpls{display:grid;grid-template-columns:repeat(2,1fr);gap:.8rem}
@@ -206,6 +211,8 @@ async function fbApi(){
   o.meGet = async sid => { try{const d=await getDoc(doc(db,'xmasMe',sid)); if(!d.exists())return {st:'none'}; return d.data().uid===o.uid?{st:'mine'}:{st:'other'}}catch(e){ if(e&&e.code==='permission-denied')return {st:'other'}; throw e } };
   o.register = (sid,data) => setDoc(doc(db,'xmasMe',sid), {...data, uid:o.uid, at:serverTimestamp()});
   o.sent = async () => { const q=await getDocs(query(collection(db,'xmasSent'),where('uid','==',o.uid))); return q.docs.map(d=>d.data()); };
+  /* 2026-12-21: 내가 보낸 카드 내용 읽기(고치기는 안 됨, 규칙이 보낸 본인에게만 get 허락) */
+  o.mine = async L => { const r={}; await Promise.all(L.map(async x=>{ try{ const d=await getDoc(doc(db,'xmasIn',x.to,'xc',x.id)); r[x.id]=d.exists()?d.data():{gone:1}; }catch(e){} })); return r; };
   o.boxN = async sid => { try{const d=await getDoc(doc(db,'xmasBox',sid)); return d.exists()?(d.data().n||0):0}catch(e){return 0} };
   o.send = async ({from,fname,to,tpl,msg}) => {
     const id = doc(collection(db,'xmasFrom')).id, b = writeBatch(db), at = serverTimestamp();
@@ -252,6 +259,7 @@ function mockApi(){
   o.meGet=async sid=>{const m=D.me[sid];return !m?{st:'none'}:m.uid===uid?{st:'mine'}:{st:'other'}};
   o.register=async(sid,data)=>{if(!sid.startsWith('t_')){if(data.ph!==await sha('cheongok-xmas-code|'+sid+'|123456'))deny()}else if(D.me[sid])deny();if(!(sid in D.roster.s)&&!(sid in D.roster.t))deny();D.me[sid]={...data,uid,at:Date.now()};W(D)};
   o.sent=async()=>Object.values(D.sent).filter(x=>x.uid===uid);
+  o.mine=async L=>{const r={};L.forEach(x=>{if((D.sent[x.from+'__'+x.to]||{}).uid!==uid)return;const v=(D.inn[x.to]||{})[x.id];r[x.id]=v?{tpl:v.tpl,msg:v.msg}:{gone:1}});return r};
   o.boxN=async sid=>D.box[sid]||0;
   o.send=async({from,fname,to,tpl,msg})=>{await new Promise(r=>setTimeout(r,250));const n=Date.now();if(!(n>=D.cfg.from&&n<=D.cfg.to))deny();if((D.me[from]||{}).uid!==uid)deny();const k=from+'__'+to;if(D.sent[k])deny();if(chars(msg)>D.cfg.max||chars(msg)<5)deny();
     const id='m'+n.toString(36);(D.inn[to]=D.inn[to]||{})[id]={tpl,msg,at:n};D.from[id]={from,fname,to,uid,at:n,tpl};D.sent[k]={uid,id,from,to,at:n};D.box[to]=(D.box[to]||0)+1;W(D);return id};
@@ -267,7 +275,7 @@ function mockApi(){
 /* ===================================================================
  * 상태
  * =================================================================== */
-const S = { cfg:null, R:null, k:'', tk:'', h:'', me:null, meSt:'', sent:[], box:0, step:'home', tpl:'', to:'', msg:'', sure:false, busy:false, err:'', pickCls:'', inbox:null, open:-1, read:{}, reg:null, A:null, aTab:'set', aQ:'', who:'s' };
+const S = { mineC:{}, mOpen:-1, cfg:null, R:null, k:'', tk:'', h:'', me:null, meSt:'', sent:[], box:0, step:'home', tpl:'', to:'', msg:'', sure:false, busy:false, err:'', pickCls:'', inbox:null, open:-1, read:{}, reg:null, A:null, aTab:'set', aQ:'', who:'s' };
 try { S.me = JSON.parse(ls.get('xm.me') || 'null'); } catch(e) {}
 try { S.read = JSON.parse(ls.get('xm.read') || '{}'); } catch(e) {}
 /* 주소 끝 #k=열쇠&tk=선생님열쇠 → 이 기기에 기억하고 주소에서는 지워요 */
@@ -307,6 +315,7 @@ async function checkMe(){
 async function refresh(){
   if (!S.me) return;
   try { S.sent = await api.sent(); } catch(e) {}
+  try { const need=S.sent.filter(x=>x.id&&!S.mineC[x.id]); if(need.length) Object.assign(S.mineC, await api.mine(need)); } catch(e) {}
   try { S.box = await api.boxN(S.me.sid); } catch(e) {}
   if (revealed() && S.inbox==null) { try { S.inbox = (await api.inbox(S.me.sid)).sort((a,b)=>(a.at||0)-(b.at||0)); } catch(e) { S.inbox = null; } }
 }
@@ -328,6 +337,7 @@ function render(){
   if (S.step==='tpl'||S.step==='to'||S.step==='msg') { v.innerHTML = h + vWrite(); afterWrite(); return; }
   if (S.step==='done') { v.innerHTML = h + vDone(); return; }
   if (S.step==='read') { v.innerHTML = h + vRead(); return; }
+  if (S.step==='mine') { v.innerHTML = h + vMine(); return; }
   v.innerHTML = h + vHome();
 }
 function vNoKey(){ return `<p>학생용 알리미 → <b>[행사·체험]</b> 맨 위의 <b>🎄 크리스마스 카드</b> 단추를 누르면 바로 들어와요.</p>
@@ -366,7 +376,7 @@ function vHome(){
       <button class="btn red big" data-go="tpl">💌 카드 쓰기</button>
       <p class="small muted" style="margin:.7rem 0 0">💡 12월 25일에 받는 사람에게 내 이름이 함께 보여요. 나쁜 말을 쓰면 선생님이 확인해요. 좋은 말만 써 주세요.</p></section>`;
     else h+=`<section class="card"><h2>✉️ 카드 쓰기는 끝났어요</h2><p class="muted">보낸 카드 <b>${n}장</b> — 고마워요!</p></section>`;
-    if (n) h+=`<section class="card"><h2>📤 내가 보낸 사람 (${n})</h2><div class="chips">${S.sent.slice().sort((a,b)=>(a.to>b.to?1:-1)).map(x=>`<span class="tg">${esc(x.to.startsWith('t_')?tName(x.to)+'':nameOf(x.to))}</span>`).join(' ')}</div><p class="small muted" style="margin:.5rem 0 0">보낸 카드는 고칠 수 없어요.</p></section>`;
+    if (n) h+=vMineList();
   }
   /* 우편함 */
   if (!revealed()) h+=`<section class="card"><div class="mbox"><div class="ic">📮</div><div><h2 style="margin:0">나에게 온 카드 <span style="color:var(--red)">${S.box}장</span></h2>
@@ -408,6 +418,22 @@ function vDone(){ const n=S.sent.length, m=MIN(), last=S.sent[S.sent.length-1];
   return `<section class="card c"><p style="font-size:3rem;margin:.2rem 0">💌</p><h2>${esc(last?(last.to.startsWith('t_')?tName(last.to)+'께':nameOf(last.to)+'에게'):'')} 카드를 보냈어요!</h2>
     <div class="prog">${Array.from({length:m},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div><p style="font-weight:700">${n>=m?`🎉 미션 완료! (${n}장)`:`${n} / ${m}장 — ${m-n}장 더 보내 볼까요?`}</p>
     <div class="row c" style="margin-top:.6rem"><button class="btn line" data-go="home">처음 화면</button><button class="btn red" data-go="tpl">💌 다음 카드 쓰기</button></div></section>`; }
+
+/* ---------- 내가 보낸 카드(2026-12-21: 보기만, 고칠 수 없음) ---------- */
+const tsMs = v => v&&v.toMillis?v.toMillis():(v&&v.seconds?v.seconds*1000:(+v||0));
+const mineList = () => S.sent.slice().sort((a,b)=>tsMs(a.at)-tsMs(b.at));
+const toLabel = to => to.startsWith('t_')?tName(to)+'께':nameOf(to)+'에게';
+function vMineList(){ const L=mineList();
+  return `<section class="card"><h2>📤 내가 보낸 카드 (${L.length})</h2><p class="small muted" style="margin:.1rem 0 .7rem">카드를 누르면 크게 보여요. 보낸 카드는 <b>보기만</b> 할 수 있고 고칠 수 없어요.</p>
+    <div class="mysent">${L.map((x,i)=>{ const c=S.mineC[x.id]||{}, msg=c.gone?'(선생님이 확인 중인 카드예요)':(c.msg||'…');
+      return `<button data-mine="${i}" aria-label="${i+1}번째 보낸 카드, ${esc(toLabel(x.to))}">${paper(c.tpl||'holly',`<div class="to">To. ${esc(toLabel(x.to))}</div><div class="mmsg">${esc(msg)}</div>`,'mini')}<span>${esc(toLabel(x.to))}</span></button>`; }).join('')}</div></section>`; }
+function vMine(){ const L=mineList(), i=Math.max(0,Math.min(L.length-1,S.mOpen)), x=L[i]; if(!x){ S.step='home'; return vHome(); }
+  const c=S.mineC[x.id]||{}, msg=c.gone?'이 카드는 선생님이 확인하고 있어요.':(c.msg||'카드 내용을 불러오지 못했어요. 처음 화면에서 다시 눌러 주세요.');
+  const n=chars(msg), fs=n<70?6.2:n<140?5.4:n<220?4.8:4.3;
+  const inner=`<div class="to">To. ${esc(toLabel(x.to))}</div><div class="msg ta lines" style="--lh:${(fs*1.55).toFixed(2)}cqw;font-size:${fs}cqw">${esc(msg)}</div><div class="fr">From. ${esc(fromName({from:S.me.sid,fname:S.me.name}))}</div>`;
+  return `<section class="card"><div class="nav3"><button class="btn sm line" data-go="home">← 처음 화면</button><b>보낸 카드 ${i+1} / ${L.length}</b><span class="row"><button class="btn sm" data-mine="${i-1}" ${i<=0?'disabled':''} aria-label="앞 카드">◀</button><button class="btn sm" data-mine="${i+1}" ${i>=L.length-1?'disabled':''} aria-label="다음 카드">▶</button></span></div>
+    <p class="small muted c" style="margin:.5rem 0 0">🔒 보낸 카드는 보기만 할 수 있어요. 고치거나 지울 수 없어요.</p></section>
+    <div id="readPaper">${paper(c.tpl||'holly',inner)}</div>`; }
 
 /* ---------- 받은 카드 보기 ---------- */
 function vRead(){ const L=S.inbox||[], i=Math.max(0,Math.min(L.length-1,S.open)), x=L[i]; if(!x) { S.step='home'; return vHome(); }
@@ -509,10 +535,11 @@ document.addEventListener('click', async e => {
   if (d.st) { const x=STARTS[S.to.startsWith('t_')?'t':'s'][+d.st]; S.msg=(S.msg&&!/\s$/.test(S.msg)?S.msg+' ':S.msg)+x; S.sure=false; render(); const ta=$('#msgTa'); if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)} return; }
   if (d.sure) { const t=$('#msgTa'); if(t)S.msg=t.value; if(badWord(S.msg)||chars(S.msg)>MAX()||chars(S.msg)<5)return; S.sure=true; render(); return; }
   if (d.send) { if (S.busy) return; S.busy=true; S.err=''; render();
-    try { await api.send({from:S.me.sid,fname:S.me.name,to:S.to,tpl:S.tpl,msg:S.msg.trim()}); S.sent.push({to:S.to,from:S.me.sid}); S.msg=''; S.to=''; S.step='done'; S.sure=false; refresh(); }
+    try { const nid=await api.send({from:S.me.sid,fname:S.me.name,to:S.to,tpl:S.tpl,msg:S.msg.trim()}); S.sent.push({to:S.to,from:S.me.sid,id:nid,at:Date.now()}); S.mineC[nid]={tpl:S.tpl,msg:S.msg.trim()}; S.msg=''; S.to=''; S.step='done'; S.sure=false; refresh(); }
     catch(er) { S.sure=false; S.err = er&&er.code==='permission-denied' ? (S.sent.some(x=>x.to===S.to)?'이미 이 사람에게 보냈어요.':phase()!=='open'?'카드 쓰는 시간이 아니에요.':'보내지 못했어요. 이미 보낸 사람이거나 글이 너무 길어요. 처음 화면에서 다시 해 보세요.') : '보내지 못했어요. 인터넷을 확인하고 다시 눌러 주세요(쓴 글은 그대로 있어요).'; }
     S.busy=false; render(); return; }
   if (d.reload) { S.inbox=null; await refresh(); render(); return; }
+  if (d.mine!=null) { S.mOpen=+d.mine; S.step='mine'; render(); window.scrollTo(0,0); return; }
   if (d.open!=null) { S.open=+d.open; S.step='read'; render(); window.scrollTo(0,0); return; }
   if (d.save) { saveImg(); return; }
   /* 관리자 */
