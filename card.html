@@ -235,6 +235,9 @@ async function fbApi(){
     saveCfg: c => setDoc(doc(db,'xmas','cfg'), c, {merge:true}),
     hide: async (f,msg) => { const b=writeBatch(db); b.delete(doc(db,'xmasIn',f.to,'xc',f.id)); b.update(doc(db,'xmasFrom',f.id),{hid:true,msg}); b.set(doc(db,'xmasBox',f.to),{n:increment(-1)},{merge:true}); await b.commit(); },
     unbind: sid => deleteDoc(doc(db,'xmasMe',sid)),
+    /* 2026-12-25: 기기를 바꾼 학생의 '내가 보낸 카드'를 지금 등록된 기기로 연결(보낸 기록의 uid만 바꿔요) */
+    relink: async (sid,keys) => { const m=await getDoc(doc(db,'xmasMe',sid)); if(!m.exists()) throw new Error('등록한 기기가 없어요'); const uid=m.data().uid;
+      for(let i=0;i<keys.length;i+=100){const b=writeBatch(db);keys.slice(i,i+100).forEach(k=>b.update(doc(db,'xmasSent',k),{uid}));await b.commit()} },
     codes: async () => { const d=await getDoc(doc(db,'xmasAdm','codes')); return d.exists()?(d.data().s||{}):{}; },
     boxAdd: (to,k) => setDoc(doc(db,'xmasBox',to),{n:increment(k)},{merge:true}),
     wipe: async list => { for(let i=0;i<list.length;i+=100){const b=writeBatch(db);list.slice(i,i+100).forEach(p=>b.delete(doc(db,...p)));await b.commit()} },
@@ -267,7 +270,7 @@ function mockApi(){
   o.login=async()=>{};o.logout=async()=>{};
   o.adm={all:async()=>{const cards={};Object.values(D.inn).forEach(m=>Object.entries(m).forEach(([id,v])=>cards[id]=v));return{cards,from:Object.entries(D.from).map(([id,v])=>({id,...v})),me:Object.entries(D.me).map(([sid,v])=>({sid,...v})),box:D.box,roster:D.roster}},
     saveCfg:async c=>{Object.assign(D.cfg,c);W(D)},hide:async(f,msg)=>{delete (D.inn[f.to]||{})[f.id];D.from[f.id].hid=true;D.from[f.id].msg=msg;D.box[f.to]--;W(D)},
-    unbind:async sid=>{delete D.me[sid];W(D)},codes:async()=>D.codes,boxAdd:async(to,k)=>{D.box[to]=(D.box[to]||0)+k;W(D)},allSent:async()=>Object.entries(D.sent).map(([key,v])=>({key,...v})),
+    unbind:async sid=>{delete D.me[sid];W(D)},relink:async(sid,keys)=>{if(!D.me[sid])throw new Error('등록한 기기가 없어요');keys.forEach(k=>{D.sent[k].uid=D.me[sid].uid});W(D)},codes:async()=>D.codes,boxAdd:async(to,k)=>{D.box[to]=(D.box[to]||0)+k;W(D)},allSent:async()=>Object.entries(D.sent).map(([key,v])=>({key,...v})),
     wipe:async list=>{list.forEach(p=>{if(p[0]==='xmasFrom')delete D.from[p[1]];if(p[0]==='xmasSent')delete D.sent[p[1]];if(p[0]==='xmasMe')delete D.me[p[1]];if(p[0]==='xmasBox')delete D.box[p[1]];if(p[0]==='xmasIn')delete (D.inn[p[1]]||{})[p[3]]});W(D)}};
   return o;
 }
@@ -453,7 +456,7 @@ const fromKst = s => s?new Date(s+':00+09:00').getTime():0;
 function vAdmin(){
   if (!api.admin) return `<section class="card"><h2>🔐 관리자 화면</h2><p>관리자 구글 계정(${esc((window.JR_ADMINS||[]).join(', '))})으로 로그인해요.</p>${api.email?`<p class="er">${esc(api.email)} 계정은 관리자가 아니에요.</p>`:''}<button class="btn green" data-login="1">구글로 로그인</button></section>`;
   const A=S.A; if(!A) return `<section class="card"><p class="muted">불러오는 중…</p></section>`; if(A.err) return `<section class="card"><p class="er">${esc(A.err)}</p><button class="btn" data-areload="1">다시</button></section>`;
-  const T=[['set','⚙ 설정'],['pin','🎫 카드 번호 쪽지'],['stat','📊 현황'],['cards','💌 카드 보기'],['me','🙋 등록']];
+  const T=[['set','⚙ 설정'],['pin','🎫 카드 번호 쪽지'],['stat','📊 현황'],['cards','💌 카드 보기'],['me','🙋 등록'],['link','🔗 보낸 카드 연결']];
   let h=`<section class="card noprint"><div class="row" style="justify-content:space-between"><div class="seg">${T.map(([k,n])=>`<button data-at="${k}" aria-pressed="${S.aTab===k}">${n}</button>`).join('')}</div><span class="row"><button class="btn sm" data-areload="1">새로 고침</button><button class="btn sm line" data-logout="1">로그아웃</button></span></div></section>`;
   if (S.aTab==='set') { const c=S.cfg||{};
     h+=`<section class="card"><h2>⚙ 설정</h2><div class="grid2"><label class="f">제목<input id="cT" value="${esc(c.title||'')}"></label><label class="f">쓰기 시작<input type="datetime-local" id="cF" value="${kst(c.from)}"></label><label class="f">쓰기 마감<input type="datetime-local" id="cTo" value="${kst(c.to)}"></label>
@@ -466,6 +469,7 @@ function vAdmin(){
   if (S.aTab==='tview') h+=vTview();
   if (S.aTab==='cards') h+=vCards();
   if (S.aTab==='me') h+=vMeList();
+  if (S.aTab==='link') h+=vLink();
   return h;
 }
 /* 학생별 카드 번호 쪽지 — 반마다 A4 한 장, 잘라서 나눠 줘요 */
@@ -503,6 +507,17 @@ function vCards(){ const A=S.A, q=S.aQ.trim(); let L=(A.from||[]).map(f=>({...f,
     <p class="small muted">관리자만 보는 화면이에요(받은 사람은 25일부터 보낸 사람을 봐요). 문제 있는 카드는 [숨기기]를 누르면 받은 학생에게 가지 않아요.</p>
     <div class="row"><input id="aQ" placeholder="이름·낱말 찾기" value="${esc(S.aQ)}" style="flex:1"><button class="btn sm" data-print="1">🖨 인쇄</button></div>
     <div class="tw" style="margin-top:.6rem"><table><tr><th>시각</th><th>보낸 사람</th><th>받는 사람</th><th>내용</th><th></th></tr>${L.map(f=>`<tr class="${f.hid?'hid':badWord(f.msg)?'bad':''}"><td>${kst(f.at).slice(5).replace('T',' ')}</td><td>${esc(label(f.from))}</td><td>${esc(label(f.to))}</td><td class="msg">${esc(f.msg)}</td><td>${f.hid?'숨김':`<button class="btn sm" data-hide="${f.id}">숨기기</button>`}</td></tr>`).join('')}</table></div></section>`; }
+/* 보낸 카드 연결 — 카드를 보낸 뒤 기기가 바뀐 학생 찾기·고치기 (2026-12-25) */
+function linkInfo(){ const A=S.A, me=Object.fromEntries((A.me||[]).map(m=>[m.sid,m])), by={};
+  (A.sentAll||[]).forEach(x=>{(by[x.from]=by[x.from]||[]).push(x)});
+  return Object.keys((S.R||{}).s||{}).filter(x=>!isTest(x)||by[x]).map(sid=>{ const L=by[sid]||[], m=me[sid], off=m?L.filter(x=>x.uid!==m.uid):[]; return {sid,m,n:L.length,off:off.map(x=>x.key)}; })
+    .sort((a,b)=>clsOf(a.sid)===clsOf(b.sid)?numOf(a.sid)-numOf(b.sid):a.sid<b.sid?-1:1); }
+function vLink(){ const L=linkInfo(), q=S.aQ.trim(), bad=L.filter(x=>x.off.length), F=q?L.filter(x=>nameOf(x.sid).includes(q)):bad;
+  const st=x=>!x.m?'<span class="er">등록한 기기가 없어요. 학생이 먼저 이름과 카드 번호를 넣어야 해요.</span>':!x.n?'보낸 카드가 없어요.':x.off.length?`<b style="color:var(--red)">${x.off.length}장이 지금 기기에서 안 보여요</b>`:'모두 연결되어 있어요. 지금 등록된 기기에서 보여요.';
+  return `<section class="card"><h2>🔗 보낸 카드 연결 <span class="tg">${bad.length}명</span></h2>
+    <p class="small muted">카드를 보낸 뒤 기기나 브라우저가 바뀌면 '내가 보낸 카드'가 안 보여요. [연결하기]를 누르면 지금 등록된 기기에서 다시 보여요. 카드 내용과 받은 사람은 바뀌지 않아요.</p>
+    <input id="aQ" placeholder="학생 이름 찾기" value="${esc(S.aQ)}" style="width:100%">
+    ${F.length?F.map(x=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line,#e5dccb);padding:.7rem 0;margin-top:.5rem"><div style="flex:1;min-width:12rem"><b>${clsOf(x.sid)}반 ${numOf(x.sid)}번 ${esc(nameOf(x.sid))}</b><div class="small">보낸 카드 ${x.n}장${x.m?` · 등록 ${kst(x.m.at).slice(5).replace('T',' ')}`:''}</div><div class="small">${st(x)}</div></div>${x.off.length?`<button class="btn green" data-relink="${esc(x.sid)}">연결하기</button>`:''}</div>`).join(''):`<p class="muted">${q?'그 이름의 학생이 없어요.':'지금은 고칠 학생이 없어요. 이름을 찾으면 그 학생의 상태를 볼 수 있어요.'}</p>`}</section>`; }
 function vMeList(){ const L=(S.A.me||[]).sort((a,b)=>a.sid<b.sid?-1:1);
   return `<section class="card"><h2>🙋 등록한 사람 <span class="tg">${L.length}</span></h2><p class="small muted">기기를 바꿔서 '이미 다른 기기에서 등록했어요'가 나오는 학생은 [등록 풀기]를 누르면 새 기기에서 다시 등록할 수 있어요. (이미 보낸 카드는 그대로)</p>
     <div class="tw"><table><tr><th>누구</th><th>등록 시각</th><th></th></tr>${L.map(m=>`<tr><td>${esc(label(m.sid))}${m.sid.startsWith('t_')?'':' '+numOf(m.sid)+'번'}</td><td>${kst(m.at).replace('T',' ')}</td><td><button class="btn sm" data-unbind="${esc(m.sid)}">등록 풀기</button></td></tr>`).join('')}</table></div></section>`; }
@@ -554,6 +569,8 @@ document.addEventListener('click', async e => {
     if(!(c.from&&c.to&&c.reveal)||c.from>=c.to){toast('시각을 확인해 주세요.');return} try{await api.adm.saveCfg(c);toast('저장했어요.')}catch(er){toast('저장하지 못했어요: '+(er.message||er))} return; }
   if (d.hide) { const f=S.A.from.find(x=>x.id===d.hide); if(!f||!confirm('이 카드를 숨길까요? 받은 학생에게 가지 않아요.'))return; try{await api.adm.hide(f,(S.A.cards[f.id]||{}).msg||'');toast('숨겼어요.');loadAdmin()}catch(er){toast('하지 못했어요: '+(er.message||er))} return; }
   if (d.unbind) { if(!confirm(label(d.unbind)+' 등록을 풀까요?'))return; try{await api.adm.unbind(d.unbind);toast('풀었어요.');loadAdmin()}catch(er){toast('하지 못했어요.')} return; }
+  if (d.relink) { const x=linkInfo().find(v=>v.sid===d.relink); if(!x||!x.off.length||S.busy)return; S.busy=true; e.target.closest('button').disabled=true; toast('연결하는 중이에요…');
+    try{await api.adm.relink(x.sid,x.off);toast(`${nameOf(x.sid)} 학생의 카드 ${x.off.length}장을 연결했어요.`);await loadAdmin()}catch(er){toast('연결하지 못했어요: '+(er.message||er))} S.busy=false; render(); return; }
   if (d.wipetest) { if(!confirm('시험학생(99번)과 관련된 카드·기록을 모두 지울까요?'))return; const A=S.A, P=[];
     (A.from||[]).filter(f=>isTest(f.from)||isTest(f.to)).forEach(f=>{P.push(['xmasFrom',f.id]);P.push(['xmasIn',f.to,'xc',f.id])});
     (A.sentAll||[]).filter(s=>isTest(s.from)||isTest(s.to)).forEach(s=>P.push(['xmasSent',s.key]));
